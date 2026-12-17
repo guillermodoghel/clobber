@@ -34,7 +34,7 @@ func TestSidecarInputJS(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 
-	cmd := exec.CommandContext(ctx, node, "--test")
+	cmd := exec.CommandContext(ctx, node, "--test", "--test-reporter=tap")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	if err != nil {
