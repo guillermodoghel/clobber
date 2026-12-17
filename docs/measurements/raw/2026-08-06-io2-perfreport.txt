@@ -1,0 +1,112 @@
+=== RUN   TestPerfReport
+
+=== Clobber performance, linux/arm64, 2 cores, go1.24.1 ===
+
+Two flows throughout. "no cross" is passive insertion into a book that cannot
+match; "matching" is order flow that crosses, retires orders and cancels live
+ones. The workload line under each result says which is which, in counters.
+
+engine only, no journal: no cross (insertion only, nothing can match)
+  throughput  675,917 +/- 11,271 (1.7%), range 656,055 to 690,012, 5 reps
+  latency     p50 1.058µs, p99 3.573µs, p999 104.497µs, max 5.5716ms (clock read per command included)
+  workload    200,000 measured commands (0 seeded first, untimed): 200,000 accepted, 0 rejected
+              0 trades, 0 orders reached a terminal state
+              0 cancels: 0 by user, 0 by self trade prevention, 0 by time in force
+  book        mean 99,501 resting, max 199,001, 200,000 at the end over 50 levels
+
+engine only, no journal: matching, the generator's own steady state (a shallow book)
+  throughput  452,489 +/- 12,913 (2.9%), range 442,631 to 477,950, 5 reps
+  latency     p50 1.229µs, p99 17.441µs, p999 37.118µs, max 4.976449ms (clock read per command included)
+  workload    200,000 measured commands (0 seeded first, untimed): 200,000 accepted, 0 rejected
+              73,259 trades, 145,158 orders reached a terminal state
+              57,264 cancels: 54,826 by user, 2,438 by self trade prevention, 0 by time in force
+  book        mean 9 resting, max 68, 16 at the end over 8 levels
+
+engine only, no journal: matching against a seeded deep book
+  throughput  342,257 +/- 2,421 (0.7%), range 339,133 to 344,535, 5 reps
+  latency     p50 1.436µs, p99 22.026µs, p999 55.405µs, max 8.349957ms (clock read per command included)
+  workload    200,000 measured commands (20,000 seeded first, untimed): 200,000 accepted, 0 rejected
+              91,184 trades, 153,036 orders reached a terminal state
+              55,554 cancels: 52,524 by user, 3,030 by self trade prevention, 0 by time in force
+  book        mean 17,083 resting, max 20,001, 14,440 at the end over 1,451 levels
+
+what the harness itself costs, no cross flow
+  engine alone, commands built in advance  679,258 +/- 8,396 (1.2%), range 666,857 to 687,030, 5 reps
+  with command construction in the loop    604,199 +/- 7,323 (1.2%), range 594,724 to 613,690, 5 reps
+  the old harness measured the second one and published it as engine throughput:
+  11% of the reported cost per command was the generator, not the engine
+
+with the journal, one writer, every command fsynced: no cross flow
+  throughput  1,051 commands/s
+  latency     p50 992.374µs, p99 1.123754ms, p999 1.393063ms, max 6.818568ms
+
+with the journal, one writer, every command fsynced: matching flow
+  throughput  999 commands/s
+  latency     p50 999.398µs, p99 1.137864ms, p999 1.430223ms, max 5.269051ms
+
+journal alone, 8 writers in flight (the journal cannot tell the flows apart)
+  throughput  3,705 commands/s
+  latency     p50 2.002165ms, p99 4.97161ms, p999 5.954395ms
+
+journal alone, 64 writers in flight (the journal cannot tell the flows apart)
+  throughput  6,983 commands/s
+  latency     p50 9.962125ms, p99 23.981932ms, p999 32.021402ms
+
+placing a PASSIVE order against a book of N resting orders (no cross: it rests)
+  (each placed order is cancelled again, untimed, so the book really does stay at N.
+   The old version of this measurement placed 20,000 orders and never removed any,
+   so its "10 resting" case finished with 20,010 resting and every row of the curve
+   was dominated by the same 20,000 additions. That is part of why it looked flat.)
+       10 resting over    10 levels   p50 961ns      p99 4.374µs
+      100 resting over   100 levels   p50 972ns      p99 3.893µs
+    1,000 resting over 1,000 levels   p50 998ns      p99 4.28µs
+   10,000 resting over 5,000 levels   p50 1.016µs    p99 5.664µs
+  100,000 resting over 5,000 levels   p50 1.129µs    p99 5.278µs
+
+placing an AGGRESSIVE order that MATCHES against a book of N resting orders
+  (each measured command fills exactly one resting order; the book is replenished
+   between measurements, untimed, so depth stays constant)
+       10 resting over    10 levels   p50 2.818µs    p99 10.283µs   20,000 trades, 10 resting at the end
+      100 resting over   100 levels   p50 2.789µs    p99 9.825µs    20,000 trades, 100 resting at the end
+    1,000 resting over 1,000 levels   p50 3.029µs    p99 22.122µs   20,000 trades, 1,000 resting at the end
+   10,000 resting over 5,000 levels   p50 2.958µs    p99 8.654µs    20,000 trades, 10,000 resting at the end
+  100,000 resting over 5,000 levels   p50 3.219µs    p99 12.664µs   20,000 trades, 100,000 resting at the end
+
+memory per RESTING order (no cross by construction: see the comment)
+  resting orders      100,000 over 5,000 levels
+  per resting order   242 bytes
+  1M open orders      230 MiB
+
+one market with a deep RESTING book (no cross by construction)
+  resting orders      2,000,000 over 5,000 levels
+  heap                496 MiB (260 bytes per resting order)
+    2 GiB holds       8,258,993 resting orders (live heap; expect about 5,161,871 once
+                      resident memory at default GOGC is what is paid for)
+    8 GiB holds       33,035,974 resting orders (live heap; expect about 20,647,484 once
+                      resident memory at default GOGC is what is paid for)
+   16 GiB holds       66,071,949 resting orders (live heap; expect about 41,294,968 once
+                      resident memory at default GOGC is what is paid for)
+   64 GiB holds       264,287,797 resting orders (live heap; expect about 165,179,873 once
+                      resident memory at default GOGC is what is paid for)
+  190 GiB holds       784,604,399 resting orders (live heap; expect about 490,377,749 once
+                      resident memory at default GOGC is what is paid for)
+
+recovery after 100,000 commands of the no cross flow
+  state               100,000 resting, 100,000 orders retained in total
+  snapshot size       5,637 KiB
+  snapshot write      76.52ms
+  snapshot restore    103.929ms
+  replay               512,777 +/- 21,378 (4.2%), range 482,868 to 531,558, 3 reps
+                      (100,110 commands per replay, 0 refused, state verified by ledger hash)
+
+recovery after 100,000 commands of the matching flow
+  state               4 resting, 10,004 orders retained in total
+  snapshot size       593 KiB
+  snapshot write      5.507ms
+  snapshot restore    3.86ms
+  replay               387,217 +/- 6,953 (1.8%), range 380,713 to 396,856, 3 reps
+                      (100,110 commands per replay, 0 refused, state verified by ledger hash)
+
+--- PASS: TestPerfReport (266.60s)
+PASS
+ok  	github.com/clobberhq/clobber/difftest	266.618s

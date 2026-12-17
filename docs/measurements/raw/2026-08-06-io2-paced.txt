@@ -1,0 +1,10 @@
+=== loadgen: flow=matching accounts=8 duration=1m0s url=http://127.0.0.1:8080 ===
+market mkt_IYBd4zfKMoax (LOADGEN-1786040088), 8 accounts credited 100000000.00 USDC each
+
+conc           reqs      req/s     errs        p50        p90        p99       p999        max
+16@500/s      29999      500.0       54     1.06ms      1.2ms     1.43ms     1.95ms     5.91ms
+  errors: 422 x 54 (sample: {"error":{"code":"insufficient_balance","message":"selling 3 short would leave 6 of contract:mkt_IYBd4zfKMoax reserved by resting orders unbacked; cancel those first, or place one order for the whole size","param":"qty","request_id":"req_df6d364cbf186a62a9"}}
+)
+
+box: <instance type>, <disk: gp3|io2|laptop-nvme>, <filesystem>, linux/arm64, 2 cores, go1.24.1, clobber unknown
+clobberd flags: <record -rate-limit and journal disk here>

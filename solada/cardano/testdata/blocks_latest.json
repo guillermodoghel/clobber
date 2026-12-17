@@ -1,0 +1,19 @@
+{
+  "time": 1755950400,
+  "height": 1000,
+  "hash": "8a1b7f26f8b2c1d0e93a4c5b6d7e8f9012a3b4c5d6e7f8091a2b3c4d5e6f7081",
+  "slot": 62000000,
+  "epoch": 200,
+  "epoch_slot": 12345,
+  "slot_leader": "pool1pu5jlj4q9w9jlxeu370a3c9myx47md5j5m2str0naunn2q3lkdy",
+  "size": 3821,
+  "tx_count": 7,
+  "output": "128314491794",
+  "fees": "592661",
+  "block_vrf": "vrf_vk1wf2k6lhujezqcfe00l6zetxpnmh9n6mwhpmhm0dvfh3fxgmdnrfqkms8ty",
+  "op_cert": "da905277534faf75dae41732650568af545134ee08a3c0392dbefc8096ae177c",
+  "op_cert_counter": "18",
+  "previous_block": "43ebccb3ac72c7cebd0d9b755a4b08412c9f5dcb81b8a0ad1e3c197d29d47b05",
+  "next_block": null,
+  "confirmations": 0
+}

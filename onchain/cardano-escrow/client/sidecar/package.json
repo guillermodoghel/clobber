@@ -1,0 +1,24 @@
+{
+  "name": "@solada/cardano-escrow-sidecar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One shot Cardano escrow fund/payout tx builder for Solada v2: JSON on stdin, {tx_id} or {error} on stdout, then exit.",
+  "license": "UNLICENSED",
+  "main": "index.js",
+  "bin": {
+    "solada-cardano-escrow": "index.js"
+  },
+  "files": [
+    "index.js",
+    "input.js"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@lucid-evolution/lucid": "0.6.2"
+  }
+}

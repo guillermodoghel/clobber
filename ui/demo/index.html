@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI components | Clobber docs</title>
+<meta name="description" content="Order book, depth, candles, trade tape, venue ticker and order ticket for a Clobber market. Plain DOM, React wrappers, four skins, live on this page.">
+<link rel="canonical" href="https://docs.clobberhq.com/ui/">
+<meta property="og:title" content="UI components | Clobber docs">
+<meta property="og:description" content="Live market components for a Clobber environment: order book, depth, candles, tape, venue ticker and a headless order ticket.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://docs.clobberhq.com/ui/">
+<meta property="og:image" content="https://clobberhq.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://clobberhq.com/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://clobberhq.com/design/clobber.css?v=7482f373eed2">
+<link rel="stylesheet" href="./gallery.css">
+<link rel="stylesheet" href="./clobber-ui.css">
+<script src="./clobber-ui.global.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topinner">
+    <a class="logo" href="https://clobberhq.com/">clobber<span class="dot">.</span><span class="sub">docs</span></a>
+    <div class="toplinks">
+      <a href="https://docs.clobberhq.com/#quickstart">Quickstart</a>
+      <a href="https://docs.clobberhq.com/#markets">API reference</a>
+      <a href="https://docs.clobberhq.com/#websocket">WebSocket</a>
+      <a href="/ui/" class="here">UI components</a>
+      <a href="https://dashboard.clobberhq.com/" class="btn primary">Enter the sandbox</a>
+    </div>
+    <button class="menubtn" id="menubtn" aria-expanded="false" aria-controls="sidebar">menu</button>
+  </div>
+</div>
+
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <div class="navgroup">
+    <div class="gt">Getting started</div>
+    <a href="#start">Install</a>
+    <a href="#page">A market page</a>
+    <a href="/ui/share/">Share a market</a>
+  </div>
+  <div class="navgroup">
+    <div class="gt">Components</div>
+    <a href="#book">Order book</a>
+    <a href="#depth">Depth</a>
+    <a href="#candles">Candles</a>
+    <a href="#tape">Trades</a>
+    <a href="#summary">Summary</a>
+    <a href="#banner">Venue ticker</a>
+    <a href="#ticket">Order ticket</a>
+    <a href="#channels">Order channels</a>
+  </div>
+  <div class="navgroup">
+    <div class="gt">Data</div>
+    <a href="#events">Hooks and events</a>
+    <a href="#feed">Loss and resync</a>
+  </div>
+  <div class="navgroup">
+    <div class="gt">Appearance</div>
+    <a href="#skins">Skins</a>
+    <a href="#theming">Theming</a>
+  </div>
+  <div class="navgroup">
+    <div class="gt">API reference</div>
+    <a href="https://docs.clobberhq.com/#quickstart">Quickstart</a>
+    <a href="https://docs.clobberhq.com/#websocket">WebSocket feed</a>
+    <a href="https://docs.clobberhq.com/#sequencing">Sequencing and resync</a>
+    <a href="https://docs.clobberhq.com/#candles">Candles endpoint</a>
+    <a href="https://docs.clobberhq.com/#errors">Errors</a>
+  </div>
+</aside>
+
+<main>
+
+<section id="start">
+  <div class="kicker">Documentation</div>
+  <h1>UI components.</h1>
+  <p class="lead">Order book, depth, candles, trade tape, venue ticker and a headless order ticket
+  for a Clobber market. Plain DOM: no framework, no build step, no bundler. React wrappers ship in
+  the same package and draw the same widgets.</p>
+
+  <div class="note">
+    <div class="nt">Everything on this page is live</div>
+    <p>The components below are running against a simulated venue that speaks the published feed
+    protocol into the published client: snapshot, absolute size deltas, one sequence per market
+    shared across book and trades. It is deterministic, on a fixed seed, so every reader sees the
+    same market. The controls under <a class="ln" href="#feed">Loss and resync</a> make it
+    misbehave, so the recovery paths are visible rather than promised.</p>
+  </div>
+
+  <div class="codeblock" data-tabs>
+    <div class="codehead">
+      <div class="tabs" role="tablist" aria-label="Install">
+          <button class="tab" type="button" role="tab" data-lang="react" aria-selected="true">react</button>
+          <button class="tab" type="button" role="tab" data-lang="vanilla" aria-selected="false">vanilla</button>
+      </div>
+      <button class="copy">copy</button>
+    </div>
+<pre data-lang="react">npm install @clobber/ui
+
+<span class="c-k">import</span> { useMarketFeed, MarketSummary, OrderBook } <span class="c-k">from</span> <span class="c-s">"@clobber/ui"</span>;
+<span class="c-k">import</span> <span class="c-s">"@clobber/ui/clobber-ui.css"</span>;
+
+<span class="c-k">const</span> feed = useMarketFeed({
+  url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+  credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
+  market: <span class="c-s">"WILL-IT-RAIN-BA"</span>,
+});
+
+&lt;OrderBook feed={feed} depth={<span class="c-n">12</span>} /&gt;</pre>
+<pre data-lang="vanilla" hidden><!-- cdn:start --><span class="c-k">&lt;link</span> rel=<span class="c-s">"stylesheet"</span> href=<span class="c-s">"https://cdn.jsdelivr.net/npm/@clobber/ui</span><span class="c-s">@0.2.1/dist/clobber-ui.css"</span>
+      integrity=<span class="c-s">"sha384-04rmGqePxavdA8+JD63ZNq2bMYTneQtU5zVvLi/4vGSAcUQfe5eDG8aENPTeOrCT"</span> crossorigin=<span class="c-s">"anonymous"</span><span class="c-k">&gt;</span>
+<span class="c-k">&lt;script</span> src=<span class="c-s">"https://cdn.jsdelivr.net/npm/@clobber/ui</span><span class="c-s">@0.2.1/dist/clobber-ui.global.js"</span>
+        integrity=<span class="c-s">"sha384-R3g/xgZQEfxoOx2fNErUWoCDXaV8Q3BFSR4/Xdu0ekBwWnSZRVAZ9eEWj7/V+C4g"</span> crossorigin=<span class="c-s">"anonymous"</span><span class="c-k">&gt;&lt;/script&gt;</span>
+
+<span class="c-k">&lt;div</span> id=<span class="c-s">"market"</span><span class="c-k">&gt;&lt;/div&gt;</span>
+
+<span class="c-k">&lt;script&gt;</span>
+  ClobberUI.mountMarket({
+    target: <span class="c-s">"#market"</span>,
+    url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+    credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
+    market: <span class="c-s">"WILL-IT-RAIN-BA"</span>,
+  });
+<span class="c-k">&lt;/script&gt;</span><!-- cdn:end --></pre>
+  </div>
+
+  <div class="note">
+    <div class="nt">The vanilla tab is a plain page</div>
+    <p>One script tag, no build, no imports: everything it loads lives on the <code>ClobberUI</code>
+    global, the way Bootstrap or jQuery arrive. Paste those lines into an HTML file and open it.
+    If you do have a bundler, <code>npm install @clobber/ui</code> and
+    <code>import { mountOrderBook } from "@clobber/ui/vanilla"</code> gives you the same functions
+    as ES modules with their types.</p>
+    <p>The version is pinned and the tags carry an integrity hash, so the browser refuses the file
+    if a byte of it ever changes. Dropping the version (<code>@clobber/ui</code> with no
+    <code>@</code>) always serves the newest release, and no integrity hash can travel with it,
+    because the bytes behind that URL change by design. The same file and the same hash are served
+    by unpkg, if you would rather point there.</p>
+  </div>
+
+  <p><code>@clobber/ui</code> is on npm, Apache 2.0. What it needs from you is a publishable key,
+  which <a class="ln" href="https://dashboard.clobberhq.com/">the sandbox</a> hands out with your
+  environment.</p>
+
+  <p>The package root is the React entry, so importing it needs React.
+  <code>@clobber/ui/vanilla</code> is the mount functions and <code>@clobber/ui/core</code> is the
+  feed client, and neither needs a framework: React is an optional peer, and a page that never
+  imports the root never installs it.</p>
+
+  <p>Every component is the same four things: <code>update(state)</code> for new data,
+  <code>setStatus(status)</code> for the connection light, <code>retheme()</code> after a skin
+  change, and <code>destroy()</code> to leave the page as it was. That is the entire surface.</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Mount</th><th>React</th><th>What it draws</th></tr></thead>
+      <tbody>
+        <tr><td>mountOrderBook</td><td>&lt;OrderBook&gt;</td><td>the ladder, cumulative totals, click a level for its price</td></tr>
+        <tr><td>mountDepthChart</td><td>&lt;DepthChart&gt;</td><td>cumulative depth as a shape, both sides meeting at the spread</td></tr>
+        <tr><td>mountCandleChart</td><td>&lt;MarketChart&gt;</td><td>candles and volume, the forming bar updating in place</td></tr>
+        <tr><td>mountTradeTape</td><td>&lt;TradeTape&gt;</td><td>public trades, coloured by the side that took liquidity</td></tr>
+        <tr><td>mountMarketSummary</td><td>&lt;MarketSummary&gt;</td><td>last, the move, the touch, 24h volume, lifecycle badge</td></tr>
+        <tr><td>mountTickerBanner</td><td>&lt;TickerBanner&gt;</td><td>the venue strip, every market of an environment</td></tr>
+        <tr><td>mountOrderTicket</td><td>&lt;OrderTicket&gt;</td><td>the ticket, collateral priced per market kind</td></tr>
+        <tr><td>mountMarket</td><td>the hooks</td><td>the whole page on one connection</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="page">
+  <h2>A market page</h2>
+  <p>Start here: one call mounts summary, chart, book, depth, tape and ticket over a single
+  connection, and the sections after this one take it apart. One connection matters: six components
+  on six sockets would be six snapshots, six sequence chains and six resyncs out of step with each
+  other. Painting is coalesced into one animation frame, so a burst of deltas costs one layout.</p>
+  <p><code>panels</code> decides which of the six are drawn, and the subscription follows it: a
+  page with no chart never asks for a candles channel. <code>setPanels</code> changes the set
+  while it runs, and reconnects only when the channels the new set needs are not the ones already
+  subscribed.</p>
+  <p>Nothing to build first: <a href="/ui/share/">a market as a link</a> is this component
+  hosted, pointed at an environment by the publishable key in the fragment. Paste a
+  <code>pk_</code>, pick a market, share the address bar.</p>
+  <div class="stage plain" data-stage="page"></div>
+  <div class="codeblock" data-tabs>
+    <div class="codehead">
+      <div class="tabs" role="tablist" aria-label="The whole page">
+          <button class="tab" type="button" role="tab" data-lang="react" aria-selected="true">react</button>
+          <button class="tab" type="button" role="tab" data-lang="vanilla" aria-selected="false">vanilla</button>
+      </div>
+      <button class="copy">copy</button>
+    </div>
+<pre data-lang="vanilla" hidden>ClobberUI.mountMarket({
+  target: <span class="c-s">"#market"</span>,
+  url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+  credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
+  market: { symbol: <span class="c-s">"SOL-USDC"</span>, kind: <span class="c-s">"pair"</span>, tickSize: <span class="c-s">"0.01"</span>, settlementCurrency: <span class="c-s">"USDC"</span> },
+  interval: <span class="c-s">"1m"</span>,
+  history: (iv) =&gt; fetch(<span class="c-s">`/api/candles?interval=${iv}`</span>).then((r) =&gt; r.json()),
+  submit: (order) =&gt; fetch(<span class="c-s">"/api/orders"</span>, { method: <span class="c-s">"POST"</span>, body: JSON.stringify(order) })
+    .then((r) =&gt; (r.ok ? { ok: <span class="c-k">true</span> } : { ok: <span class="c-k">false</span>, error: <span class="c-s">"rejected"</span> })),
+});</pre>
+<pre data-lang="react"><span class="c-s">"use client"</span>;
+<span class="c-k">import</span> {
+  useMarketFeed, MarketSummary, MarketChart, OrderBook, DepthChart, TradeTape, OrderTicket,
+} <span class="c-k">from</span> <span class="c-s">"@clobber/ui"</span>;
+<span class="c-k">import</span> <span class="c-s">"@clobber/ui/clobber-ui.css"</span>;
+
+<span class="c-k">export default function</span> Market() {
+  <span class="c-k">const</span> feed = useMarketFeed({
+    url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+    credential: { publishableKey: process.env.NEXT_PUBLIC_CLOBBER_PK },
+    market: <span class="c-s">"SOL-USDC"</span>,
+    interval: <span class="c-s">"1m"</span>,
+  });
+  <span class="c-k">return</span> (
+    &lt;div data-clobber-skin=<span class="c-s">"terminal"</span> style={{ display: <span class="c-s">"grid"</span>, gap: <span class="c-n">12</span> }}&gt;
+      &lt;MarketSummary feed={feed} market=<span class="c-s">"SOL-USDC"</span> reference={open24h} /&gt;
+      &lt;MarketChart feed={feed} /&gt;
+      &lt;OrderBook feed={feed} /&gt;
+      &lt;DepthChart feed={feed} /&gt;
+      &lt;TradeTape feed={feed} /&gt;
+      &lt;OrderTicket market={market} submit={place} /&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+  </div>
+</section>
+
+<section id="book">
+  <h2>Order book</h2>
+  <p>The ladder, with cumulative totals summed in decimal rather than in floats, a wash behind each
+  row for relative depth, and the spread and mid between the sides. Rows are pooled and mutated in
+  place, so a book updating ten times a second does not repaint the column a trader is reading.
+  Click a level and the price goes wherever you send it: on this page, into the ticket.</p>
+  <div class="split">
+    <div class="stage" data-stage="book"></div>
+    <div class="codeblock" data-tabs>
+      <div class="codehead">
+        <div class="tabs" role="tablist" aria-label="Order book">
+          <button class="tab" type="button" role="tab" data-lang="react" aria-selected="true">react</button>
+          <button class="tab" type="button" role="tab" data-lang="vanilla" aria-selected="false">vanilla</button>
+        </div>
+        <button class="copy">copy</button>
+      </div>
+<pre data-lang="vanilla" hidden><span class="c-k">const</span> book = ClobberUI.mountOrderBook({
+  target: <span class="c-s">"#book"</span>,
+  depth: <span class="c-n">12</span>,
+  onPrice: (level) =&gt; ticket.setPrice(level.price),
+});
+
+book.update(state);          <span class="c-c">// the book from the feed</span>
+book.setStatus(<span class="c-s">"live"</span>);</pre>
+<pre data-lang="react"><span class="c-k">import</span> { useMarketFeed, OrderBook } <span class="c-k">from</span> <span class="c-s">"@clobber/ui"</span>;
+
+<span class="c-k">const</span> feed = useMarketFeed({ url, credential, market: <span class="c-s">"WILL-IT-RAIN-BA"</span> });
+
+&lt;OrderBook
+  feed={feed}
+  depth={<span class="c-n">12</span>}
+  onPrice={(level) =&gt; setPrice(level.price)}
+/&gt;</pre>
+    </div>
+  </div>
+</section>
+
+<section id="depth">
+  <h2>Depth</h2>
+  <p>The same book as a shape: cumulative size against price, the two sides meeting at the spread.
+  Drawn on a canvas with no charting dependency, because a step area and two axes are a hundred
+  lines and a library here would have to be themed through its own options object instead of
+  through the skin. Hover for the level under the cursor.</p>
+  <div class="split">
+    <div class="stage" data-stage="depth"></div>
+    <div class="codeblock" data-tabs>
+      <div class="codehead">
+        <div class="tabs" role="tablist" aria-label="Depth">
+          <button class="tab" type="button" role="tab" data-lang="react" aria-selected="true">react</button>
+          <button class="tab" type="button" role="tab" data-lang="vanilla" aria-selected="false">vanilla</button>
+        </div>
+        <button class="copy">copy</button>
+      </div>
+<pre data-lang="vanilla" hidden><span class="c-k">const</span> depth = ClobberUI.mountDepthChart({
+  target: <span class="c-s">"#depth"</span>,
+  depth: <span class="c-n">50</span>,     <span class="c-c">// levels per side folded into the curve</span>
+  band: <span class="c-n">0.25</span>,    <span class="c-c">// optional: clamp the axis around the mid</span>
+});
+
+depth.update(state);</pre>
+<pre data-lang="react"><span class="c-k">import</span> { useMarketFeed, DepthChart } <span class="c-k">from</span> <span class="c-s">"@clobber/ui"</span>;
+
+<span class="c-k">const</span> feed = useMarketFeed({ url, credential, market: <span class="c-s">"WILL-IT-RAIN-BA"</span> });
+
+&lt;DepthChart feed={feed} /&gt;</pre>
+    </div>
+  </div>
+</section>
+
+<section id="candles">
+  <h2>Candles</h2>
+  <p>Candles and volume on TradingView's lightweight-charts. The forming bucket arrives once a
+  second on <code>candles.{interval}</code> and is written with a single series update, so the
+  last bar grows in place instead of the series being replaced.</p>
+  <div class="note warn">
+    <div class="nt">History is yours to fetch</div>
+    <p>The feed publishes the forming bucket and nothing older, and a publishable key opens the
+    feed and nothing else. Past candles come from
+    <a class="ln" href="https://docs.clobberhq.com/#candles">GET /v1/markets/{symbol}/candles</a>
+    through your own backend and reach the chart through the <code>history</code> callback. On this
+    page that callback is answered by the simulation.</p>
+  </div>
+  <div class="split">
+    <div class="stage tall" data-stage="candles"></div>
+    <div class="codeblock" data-tabs>
+      <div class="codehead">
+        <div class="tabs" role="tablist" aria-label="Candles">
+          <button class="tab" type="button" role="tab" data-lang="react" aria-selected="true">react</button>
+          <button class="tab" type="button" role="tab" data-lang="vanilla" aria-selected="false">vanilla</button>
+        </div>
+        <button class="copy">copy</button>
+      </div>
+<pre data-lang="vanilla" hidden><span class="c-k">const</span> chart = ClobberUI.mountCandleChart({
+  target: <span class="c-s">"#chart"</span>,
+  intervals: [<span class="c-s">"1m"</span>, <span class="c-s">"5m"</span>, <span class="c-s">"1h"</span>, <span class="c-s">"1d"</span>],
+  interval: <span class="c-s">"1m"</span>,
+  onInterval: (iv) =&gt; resubscribe(iv),
+});
+
+chart.update(candles);   <span class="c-c">// history first, then the forming bucket</span></pre>
+<pre data-lang="react"><span class="c-k">import</span> { useMarketFeed, MarketChart } <span class="c-k">from</span> <span class="c-s">"@clobber/ui"</span>;
+
+<span class="c-c">// the hook resubscribes when the interval changes</span>
+<span class="c-k">const</span> [interval, setInterval] = useState(<span class="c-s">"1m"</span>);
+<span class="c-k">const</span> feed = useMarketFeed({ url, credential, market, interval });
+
+&lt;MarketChart
+  feed={feed}
+  height={<span class="c-n">320</span>}
+  intervals={[<span class="c-s">"1m"</span>, <span class="c-s">"5m"</span>, <span class="c-s">"1h"</span>, <span class="c-s">"1d"</span>]}
+  interval={interval}
+  onInterval={setInterval}
+/&gt;</pre>
+    </div>
+  </div>
+</section>
+
+<section id="tape">
+  <h2>Trades</h2>
+  <p>The public tape, newest first, coloured by the side that took liquidity. It is handed the
+  whole list rather than one trade at a time, because the list is what a feed client already holds
+  and a component with its own history would drift from it after a resync.</p>
+  <div class="split">
+    <div class="stage" data-stage="tape"></div>
+    <div class="codeblock" data-tabs>
+      <div class="codehead">
+        <div class="tabs" role="tablist" aria-label="Trades">
+          <button class="tab" type="button" role="tab" data-lang="react" aria-selected="true">react</button>
+          <button class="tab" type="button" role="tab" data-lang="vanilla" aria-selected="false">vanilla</button>
+        </div>
+        <button class="copy">copy</button>
+      </div>
+<pre data-lang="vanilla" hidden><span class="c-k">const</span> tape = ClobberUI.mountTradeTape({
+  target: <span class="c-s">"#tape"</span>,
+  rows: <span class="c-n">40</span>,
+  compact: <span class="c-k">false</span>,   <span class="c-c">// true abbreviates 12400 as 12.4K</span>
+});
+
+tape.update(trades);   <span class="c-c">// newest first</span></pre>
+<pre data-lang="react"><span class="c-k">import</span> { useMarketFeed, TradeTape } <span class="c-k">from</span> <span class="c-s">"@clobber/ui"</span>;
+
+<span class="c-k">const</span> feed = useMarketFeed({ url, credential, market, tapeDepth: <span class="c-n">40</span> });
+
+&lt;TradeTape feed={feed} rows={<span class="c-n">40</span>} /&gt;</pre>
+    </div>
+  </div>
+</section>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>Last, the move, the touch, the day's volume, and the lifecycle state told honestly: a halted,
+  closed, resolved or voided market says so in a badge instead of rendering as a live market with
+  stale numbers. Press <strong>halt the market</strong> under
+  <a class="ln" href="#feed">Loss and resync</a> and watch it. The change is measured from a
+  reference price you supply, and the label always names what it is measured from.</p>
+  <div class="split">
+    <div class="stage short" data-stage="summary"></div>
+    <div class="codeblock" data-tabs>
+      <div class="codehead">
+        <div class="tabs" role="tablist" aria-label="Summary">
+          <button class="tab" type="button" role="tab" data-lang="react" aria-selected="true">react</button>
+          <button class="tab" type="button" role="tab" data-lang="vanilla" aria-selected="false">vanilla</button>
+        </div>
+        <button class="copy">copy</button>
+      </div>
+<pre data-lang="vanilla" hidden><span class="c-k">const</span> summary = ClobberUI.mountMarketSummary({
+  target: <span class="c-s">"#summary"</span>,
+  market: <span class="c-s">"WILL-IT-RAIN-BA"</span>,
+  referenceLabel: <span class="c-s">"24h"</span>,
+});
+
+summary.update({ ticker, event, reference: <span class="c-s">"0.58"</span> });</pre>
+<pre data-lang="react"><span class="c-k">import</span> { useMarketFeed, MarketSummary } <span class="c-k">from</span> <span class="c-s">"@clobber/ui"</span>;
+
+<span class="c-k">const</span> feed = useMarketFeed({ url, credential, market: <span class="c-s">"WILL-IT-RAIN-BA"</span> });
+
+&lt;MarketSummary
+  feed={feed}
+  market=<span class="c-s">"WILL-IT-RAIN-BA"</span>
+  reference=<span class="c-s">"0.58"</span>
+/&gt;</pre>
+    </div>
+  </div>
+</section>
+
+<section id="banner">
+  <h2>Venue ticker</h2>
+  <p>Every market of an environment crossing the top of the page. A subscribe frame with no market
+  filter covers the whole environment, so one connection and one publishable key carry the venue
+  however many markets it holds. Hover to pause it, click a quote to catch the symbol.</p>
+  <div class="note">
+    <div class="nt">The percentage needs a price to measure from</div>
+    <p>Pass <code>references</code>, which your backend knows, and the strip labels the move 24h.
+    With no reference it measures from the first price the connection saw and says session. It
+    never labels one as the other.</p>
+  </div>
+  <div class="stage flat" data-stage="banner2"></div>
+  <div class="codeblock" data-tabs>
+    <div class="codehead">
+      <div class="tabs" role="tablist" aria-label="Venue ticker">
+          <button class="tab" type="button" role="tab" data-lang="react" aria-selected="true">react</button>
+          <button class="tab" type="button" role="tab" data-lang="vanilla" aria-selected="false">vanilla</button>
+      </div>
+      <button class="copy">copy</button>
+    </div>
+<pre data-lang="vanilla" hidden><span class="c-k">const</span> strip = ClobberUI.mountVenueTicker({
+  target: <span class="c-s">"#ticker"</span>,
+  url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+  credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
+  references: { <span class="c-s">"SOL-USDC"</span>: <span class="c-s">"141.20"</span> },   <span class="c-c">// optional 24h opens</span>
+  speed: <span class="c-n">60</span>,                              <span class="c-c">// pixels per second</span>
+  onSelect: (symbol) =&gt; router.push(<span class="c-s">`/m/${symbol}`</span>),
+});</pre>
+<pre data-lang="react"><span class="c-k">import</span> { useVenueFeed, TickerBanner } <span class="c-k">from</span> <span class="c-s">"@clobber/ui"</span>;
+
+<span class="c-k">const</span> { markets } = useVenueFeed({
+  url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+  credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
+  references: { <span class="c-s">"SOL-USDC"</span>: <span class="c-s">"141.20"</span> },
+});
+
+&lt;TickerBanner
+  markets={markets}
+  speed={<span class="c-n">60</span>}
+  onSelect={(symbol) =&gt; router.push(<span class="c-s">`/m/${symbol}`</span>)}
+/&gt;</pre>
+  </div>
+</section>
+
+<section id="ticket">
+  <h2>Order ticket</h2>
+  <p>The ticket refuses two things. It refuses a credential: there is no key option, no header
+  option and no base URL, and placing an order goes through an adapter function you supply, which
+  runs on your backend with your key. An API key in a browser is every account on your platform,
+  and the only way to make that impossible rather than discouraged is to give the types nowhere to
+  put one.</p>
+  <p>It also refuses to invent a number. The collateral line appears when you tell the ticket what
+  kind of market this is, because a binary short posts (1 - price) x qty, a scalar short posts
+  (max - price) x qty, and a pair seller posts the asset itself. Tick and lot are checked before
+  the round trip. All of it is computed in scaled integers.</p>
+  <div class="split">
+    <div class="stage short" data-stage="ticket"></div>
+    <div class="codeblock" data-tabs>
+      <div class="codehead">
+        <div class="tabs" role="tablist" aria-label="Order ticket">
+          <button class="tab" type="button" role="tab" data-lang="react" aria-selected="true">react</button>
+          <button class="tab" type="button" role="tab" data-lang="vanilla" aria-selected="false">vanilla</button>
+        </div>
+        <button class="copy">copy</button>
+      </div>
+<pre data-lang="vanilla" hidden>ClobberUI.mountOrderTicket({
+  target: <span class="c-s">"#ticket"</span>,
+  market: {
+    symbol: <span class="c-s">"WILL-IT-RAIN-BA"</span>,
+    kind: <span class="c-s">"binary"</span>,
+    tickSize: <span class="c-s">"0.01"</span>,
+    lotSize: <span class="c-s">"1"</span>,
+    settlementCurrency: <span class="c-s">"USDC"</span>,
+  },
+  submit: <span class="c-k">async</span> (order) =&gt; {
+    <span class="c-k">const</span> r = <span class="c-k">await</span> fetch(<span class="c-s">"/api/orders"</span>, {
+      method: <span class="c-s">"POST"</span>,
+      body: JSON.stringify(order),
+    });
+    <span class="c-k">return</span> r.ok ? { ok: <span class="c-k">true</span> } : { ok: <span class="c-k">false</span>, error: <span class="c-k">await</span> r.text() };
+  },
+});</pre>
+<pre data-lang="react"><span class="c-k">import</span> { OrderTicket } <span class="c-k">from</span> <span class="c-s">"@clobber/ui"</span>;
+
+&lt;OrderTicket
+  market={{
+    symbol: <span class="c-s">"WILL-IT-RAIN-BA"</span>,
+    kind: <span class="c-s">"binary"</span>,
+    tickSize: <span class="c-s">"0.01"</span>,
+    lotSize: <span class="c-s">"1"</span>,
+    settlementCurrency: <span class="c-s">"USDC"</span>,
+  }}
+  submit={<span class="c-k">async</span> (order) =&gt; {
+    <span class="c-k">const</span> r = <span class="c-k">await</span> fetch(<span class="c-s">"/api/orders"</span>, {
+      method: <span class="c-s">"POST"</span>,
+      body: JSON.stringify(order),
+    });
+    <span class="c-k">return</span> r.ok ? { ok: <span class="c-k">true</span> } : { ok: <span class="c-k">false</span>, error: <span class="c-k">await</span> r.text() };
+  }}
+/&gt;</pre>
+    </div>
+  </div>
+</section>
+
+<section id="channels">
+  <h2>Order channels</h2>
+  <p>The ticket is one way to fill in an order. It is not the only one, and the seam is narrow on
+  purpose: <code>SubmitAdapter</code> takes a <code>SubmitOrder</code> and answers whether it was
+  placed, so anything that can produce those fields can place an order. A text message, a bot
+  callback, a wallet signature and an agent's tool call are the same integration with a different
+  front door.</p>
+  <p>The credential rule does not move with the door. Your backend holds the trading key and
+  places on the sender's behalf, or the user's own
+  <a class="ln" href="https://docs.clobberhq.com/#accountkeys">account key</a> does, which is the
+  one secret credential in the API built to reach a client directly, because its blast radius is
+  one account. What changes per channel is only which field names the sender and which one is safe
+  to use as an idempotency key.</p>
+  <div class="note warn">
+    <div class="nt">Simulated</div>
+    <p>There is no phone, no bot and no model on this page. What is real is the shape: the parser,
+    the order fields, the venue that crosses them against the same book every component here draws,
+    and the fill, which arrives back through the feed rather than through a return value. The
+    wallet is real when you have one installed, and labels itself simulated when you do not.</p>
+  </div>
+  <div class="chantabs" role="tablist" aria-label="Order channel">
+    <button class="chantab" type="button" role="tab" data-channel="sms" aria-selected="true">SMS</button>
+    <button class="chantab" type="button" role="tab" data-channel="telegram" aria-selected="false">Telegram</button>
+    <button class="chantab" type="button" role="tab" data-channel="whatsapp" aria-selected="false">WhatsApp</button>
+    <button class="chantab" type="button" role="tab" data-channel="wallet" aria-selected="false">Wallet</button>
+    <button class="chantab" type="button" role="tab" data-channel="agent" aria-selected="false">Agent</button>
+  </div>
+  <div class="split chansplit">
+    <div class="stage plain" data-stage="channels"></div>
+    <div class="codeblock" data-channels>
+      <div class="codehead">
+        <span>Your backend</span>
+        <button class="copy">copy</button>
+      </div>
+<pre data-channel="sms"><span class="c-c">// Your SMS webhook. One message in, one order out.</span>
+app.post(<span class="c-s">"/sms"</span>, <span class="c-k">async</span> (req, res) =&gt; {
+  <span class="c-k">const</span> intent = parseOrder(req.body.Body);  <span class="c-c">// "buy 25 @ 0.62"</span>
+  <span class="c-k">if</span> (!intent.ok) <span class="c-k">return</span> res.send(intent.error);
+
+  <span class="c-k">const</span> r = <span class="c-k">await</span> fetch(`${API}/v1/orders`, {
+    method: <span class="c-s">"POST"</span>,
+    headers: {
+      authorization: `Bearer ${TRADING_KEY}`,
+      <span class="c-s">"Clobber-Account"</span>: accountFor(req.body.From),
+      <span class="c-s">"Idempotency-Key"</span>: req.body.MessageSid,  <span class="c-c">// carriers retry</span>
+      <span class="c-s">"content-type"</span>: <span class="c-s">"application/json"</span>,
+    },
+    body: JSON.stringify({ ...intent.order, time_in_force: <span class="c-s">"ioc"</span> }),
+  });
+
+  <span class="c-k">const</span> order = <span class="c-k">await</span> r.json();
+  res.send(`${order.status} ${order.filled_qty} @ ${order.avg_fill_price}`);
+});</pre>
+<pre data-channel="telegram" hidden><span class="c-c">// A tap on an inline keyboard: callback_query "buy:25:0.62".</span>
+bot.on(<span class="c-s">"callback_query"</span>, <span class="c-k">async</span> (q) =&gt; {
+  <span class="c-k">const</span> [side, qty, price] = q.data.split(<span class="c-s">":"</span>);
+
+  <span class="c-k">const</span> order = <span class="c-k">await</span> clobber(<span class="c-s">"/v1/orders"</span>, {
+    account: accountFor(q.from.id),  <span class="c-c">// the user is the account</span>
+    idempotencyKey: `tg:${q.id}`,    <span class="c-c">// one tap is one order</span>
+    body: {
+      market: <span class="c-s">"WILL-IT-RAIN-BA"</span>,
+      side, type: <span class="c-s">"limit"</span>, price, qty,
+      time_in_force: <span class="c-s">"ioc"</span>,
+    },
+  });
+
+  <span class="c-k">await</span> bot.answerCallbackQuery(q.id, {
+    text: `${order.status} ${order.filled_qty} @ ${order.avg_fill_price}`,
+  });
+});</pre>
+<pre data-channel="whatsapp" hidden><span class="c-c">// WhatsApp Cloud API webhook. The shape of the SMS one, with a</span>
+<span class="c-c">// reply that can carry buttons.</span>
+<span class="c-k">for</span> (<span class="c-k">const</span> message <span class="c-k">of</span> value.messages ?? []) {
+  <span class="c-k">const</span> intent = parseOrder(message.text.body);
+  <span class="c-k">if</span> (!intent.ok) {
+    <span class="c-k">await</span> reply(message.from, intent.error);
+    <span class="c-k">continue</span>;
+  }
+
+  <span class="c-k">const</span> order = <span class="c-k">await</span> clobber(<span class="c-s">"/v1/orders"</span>, {
+    account: accountFor(message.from),  <span class="c-c">// the id is the account</span>
+    idempotencyKey: message.id,         <span class="c-c">// Meta redelivers a non 200</span>
+    body: { ...intent.order, time_in_force: <span class="c-s">"ioc"</span> },
+  });
+
+  <span class="c-k">await</span> reply(message.from, receipt(order));
+}</pre>
+<pre data-channel="wallet" hidden><span class="c-c">// In the browser. The wallet signs the order; it never holds a key.</span>
+<span class="c-k">const</span> intent = { market, side, price, qty, nonce, expiry: now() + 60 };
+<span class="c-k">const</span> signature = <span class="c-k">await</span> window.ethereum.request({
+  method: <span class="c-s">"eth_signTypedData_v4"</span>,
+  params: [address, JSON.stringify(typedData(intent))],
+});
+<span class="c-k">await</span> fetch(<span class="c-s">"/api/orders"</span>, {
+  method: <span class="c-s">"POST"</span>,
+  body: JSON.stringify({ intent, signature }),
+});
+
+<span class="c-c">// On your backend. The signer is the account, the nonce is</span>
+<span class="c-c">// the idempotency key.</span>
+<span class="c-k">const</span> signer = recoverTypedSignature({ data: typedData(intent), signature });
+<span class="c-k">await</span> clobber(<span class="c-s">"/v1/orders"</span>, {
+  account: accountFor(signer),
+  idempotencyKey: `${signer}:${intent.nonce}`,
+  body: {
+    market: intent.market, side: intent.side,
+    type: <span class="c-s">"limit"</span>, price: intent.price, qty: intent.qty,
+  },
+});
+
+<span class="c-c">// Or mint that address an account key once and let the page</span>
+<span class="c-c">// place directly: POST /v1/accounts/{id}/keys answers with</span>
+<span class="c-c">// ck_acct_..., scoped to that one account and no other.</span></pre>
+<pre data-channel="agent" hidden><span class="c-c">// The tool an agent gets: its arguments are the order fields.</span>
+<span class="c-k">const</span> placeOrder = {
+  name: <span class="c-s">"place_order"</span>,
+  description: <span class="c-s">"Place an order on a Clobber market."</span>,
+  input_schema: {
+    type: <span class="c-s">"object"</span>,
+    properties: {
+      market: { type: <span class="c-s">"string"</span> },
+      side:   { enum: [<span class="c-s">"buy"</span>, <span class="c-s">"sell"</span>] },
+      type:   { enum: [<span class="c-s">"limit"</span>, <span class="c-s">"market"</span>] },
+      price:  { type: <span class="c-s">"string"</span> },  <span class="c-c">// decimal, on the tick grid</span>
+      qty:    { type: <span class="c-s">"string"</span> },  <span class="c-c">// decimal, a multiple of the lot</span>
+      time_in_force: { enum: [<span class="c-s">"gtc"</span>, <span class="c-s">"ioc"</span>, <span class="c-s">"fok"</span>] },
+    },
+    required: [<span class="c-s">"market"</span>, <span class="c-s">"side"</span>, <span class="c-s">"type"</span>, <span class="c-s">"qty"</span>],
+  },
+};
+
+<span class="c-c">// Executing it is one POST with an account key: it names one</span>
+<span class="c-c">// account, carries no Clobber-Account header, and sees no other.</span>
+<span class="c-k">await</span> fetch(`${API}/v1/orders`, {
+  method: <span class="c-s">"POST"</span>,
+  headers: {
+    authorization: `Bearer ${accountKey}`,   <span class="c-c">// ck_acct_test_...</span>
+    <span class="c-s">"Idempotency-Key"</span>: toolUse.id,  <span class="c-c">// a retry is not a second order</span>
+  },
+  body: JSON.stringify(toolUse.input),
+});</pre>
+    </div>
+  </div>
+  <p>The fill lands on the public feed like any other, so it reaches this page the way your
+  customers' screens see it: through the same client, drawn by the kit.</p>
+  <div class="stage flat" data-stage="channel-tape"></div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Channel</th><th>Who the account is</th><th>Idempotency key</th><th>Credential</th></tr></thead>
+      <tbody>
+        <tr><td>SMS</td><td>the phone number</td><td>the provider's message id</td><td>trading key, on your backend</td></tr>
+        <tr><td>Telegram</td><td>the Telegram user id</td><td>the callback id</td><td>trading key, on your backend</td></tr>
+        <tr><td>WhatsApp</td><td>the WhatsApp id</td><td>the message id</td><td>trading key, on your backend</td></tr>
+        <tr><td>Wallet</td><td>the recovered signer</td><td>signer plus intent nonce</td><td>trading key on your backend, or an account key in the page</td></tr>
+        <tr><td>Agent</td><td>the account its key names</td><td>the tool use id</td><td>account key, one account wide</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Every one of them ends in the same call, which is the reason the list can keep growing without
+  the API learning a new trick: <code>POST /v1/orders</code>, an account, an idempotency key, and
+  the order fields the ticket would have filled in.</p>
+</section>
+
+<section id="events">
+  <h2>Hooks and events</h2>
+  <p>A component takes state and draws it. Where that state comes from is this section: a hook in
+  React, an observer on the connection everywhere else. Both are the same facts, arriving from the
+  same client, and a page can use either without the components at all.</p>
+
+  <h3>React hooks</h3>
+  <p>One subscription per hook call, torn down with the component. The per slice hooks are views of
+  the same connection rather than new ones, so a page with a chart, a book and a tape opens one
+  socket.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Hook</th><th>Gives you</th></tr></thead>
+      <tbody>
+        <tr><td>useMarketFeed</td><td>status, book, trades, ticker, candles and the lifecycle event for one market</td></tr>
+        <tr><td>useOrderBook</td><td>status and the book</td></tr>
+        <tr><td>useTrades</td><td>status and the tape</td></tr>
+        <tr><td>useCandles</td><td>status and the interval's candles, the forming one live</td></tr>
+        <tr><td>useMarket</td><td>status, ticker and the lifecycle event</td></tr>
+        <tr><td>useVenueFeed</td><td>status and a row per market of the environment, for the ticker</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Events</h3>
+  <p><code>on(event, handler)</code> returns the unsubscribe, which is the shape a teardown wants.
+  It works on a <code>FeedClient</code> you opened yourself and on the page <code>mountMarket</code>
+  built, where a subscription survives an interval change even though the connection underneath is
+  rebuilt.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Event</th><th>Payload</th></tr></thead>
+      <tbody>
+        <tr><td>status</td><td>connecting, live, resyncing or closed</td></tr>
+        <tr><td>book</td><td>the market and its whole book, already assembled from snapshot plus deltas</td></tr>
+        <tr><td>trade</td><td>one public trade: price, size, the side that took, its sequence</td></tr>
+        <tr><td>ticker</td><td>top of book, last price and 24h volume, throttled by the feed</td></tr>
+        <tr><td>candle</td><td>the forming bucket of the subscribed interval</td></tr>
+        <tr><td>market</td><td>a lifecycle change: halted, resumed, settled, voided</td></tr>
+        <tr><td>message</td><td>every frame as it arrived, uninterpreted, for a log or a debugger</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">
+    <div class="nt">A listener cannot break the feed</div>
+    <p>A handler that throws is reported to the console and the others still run. Losing the book
+    to somebody else's bug is worse than a noisy console.</p>
+  </div>
+
+  <div class="codeblock" data-tabs>
+    <div class="codehead">
+      <div class="tabs" role="tablist" aria-label="Hooks and events">
+        <button class="tab" type="button" role="tab" data-lang="react" aria-selected="true">react</button>
+        <button class="tab" type="button" role="tab" data-lang="vanilla" aria-selected="false">vanilla</button>
+      </div>
+      <button class="copy">copy</button>
+    </div>
+<pre data-lang="react"><span class="c-k">import</span> { useMarketFeed, useTrades } <span class="c-k">from</span> <span class="c-s">"@clobber/ui"</span>;
+
+<span class="c-c">// the whole market, for a page that draws several components</span>
+<span class="c-k">const</span> feed = useMarketFeed({ url, credential, market: <span class="c-s">"SOL-USDC"</span> });
+feed.status;   <span class="c-c">// "connecting" | "live" | "resyncing" | "closed"</span>
+feed.book;     <span class="c-c">// { seq, bids, asks }, absolute sizes</span>
+feed.trades;   <span class="c-c">// newest first</span>
+
+<span class="c-c">// or one slice, same connection</span>
+<span class="c-k">const</span> { trades } = useTrades({ url, credential, market: <span class="c-s">"SOL-USDC"</span> });
+
+<span class="c-c">// side effects go in an effect, as usual: the hook gives you state, not a stream</span>
+useEffect(() =&gt; {
+  <span class="c-k">if</span> (feed.trades[<span class="c-n">0</span>]) notify(feed.trades[<span class="c-n">0</span>]);
+}, [feed.trades]);</pre>
+<pre data-lang="vanilla" hidden><span class="c-k">const</span> feed = <span class="c-k">new</span> ClobberUI.FeedClient({
+  url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+  credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
+  channels: [<span class="c-s">"book"</span>, <span class="c-s">"trades"</span>, <span class="c-s">"ticker"</span>],
+  markets: [<span class="c-s">"SOL-USDC"</span>],
+});
+
+<span class="c-k">const</span> stop = feed.on(<span class="c-s">"trade"</span>, (trade) =&gt; notify(trade));
+feed.on(<span class="c-s">"status"</span>, (status) =&gt; light.dataset.status = status);
+feed.on(<span class="c-s">"book"</span>, ({ market, book }) =&gt; ladder.update(book));
+feed.on(<span class="c-s">"message"</span>, (frame) =&gt; console.debug(frame));
+feed.connect();
+
+stop();          <span class="c-c">// on() hands back its own unsubscribe</span>
+
+<span class="c-c">// the composed page exposes the same surface, and it survives an interval change</span>
+<span class="c-k">const</span> page = ClobberUI.mountMarket({ target: <span class="c-s">"#market"</span>, url, credential, market });
+page.on(<span class="c-s">"trade"</span>, (trade) =&gt; tally(trade));</pre>
+  </div>
+</section>
+
+<section id="feed">
+  <h2>Loss and resync</h2>
+  <p>Book and trade frames carry <code>seq</code> and <code>prev</code>. A frame whose
+  <code>prev</code> is not the last sequence delivered for that market means something was lost,
+  and the recovery is to subscribe again: the snapshot that answers re-anchors the chain at its own
+  sequence. Derived channels (ticker, candles) carry no chain and are never gap checked, because a
+  candle has no sequence of its own. All of that is implemented once, in the client every component
+  here stands on, and it is
+  <a class="ln" href="https://docs.clobberhq.com/#sequencing">the sequencing rule from the
+  reference</a>, not a second interpretation of it.</p>
+  <p>These three drive it against every component on the page. <strong>Force a gap</strong> skips a
+  sequence, and the status light pulses while the client re-anchors. <strong>Drop the
+  connection</strong> closes the socket underneath, and the client reconnects on its own backoff
+  and subscribes again. Neither one needs anything from your code.</p>
+  <div class="controls">
+    <button id="gap" type="button">force a gap</button>
+    <button id="drop" type="button">drop the connection</button>
+    <button id="halt" type="button">halt the market</button>
+    <span class="tl">speed</span>
+    <select id="speed" aria-label="market speed">
+      <option value="0.5">0.5x</option>
+      <option value="1" selected>1x</option>
+      <option value="3">3x</option>
+      <option value="8">8x</option>
+    </select>
+  </div>
+  <div class="logwrap"><div class="log" id="log"></div></div>
+</section>
+
+<section id="skins">
+  <h2>Skins</h2>
+  <p>A skin is a set of CSS variables and nothing else. The markup, the classes and the behaviour
+  are identical in all four, which is why writing a fifth takes twenty lines. Set
+  <code>data-clobber-skin</code> on any ancestor and everything under it follows, canvases
+  included: the depth and candle components read the same variables and repaint.</p>
+  <div class="skin-grid" id="skin-grid"></div>
+</section>
+
+<section id="theming">
+  <h2>Theming</h2>
+  <p>Declare the variables on any ancestor. Undeclared ones fall back to the dashboard skin, so a
+  host can override three tokens and leave the rest.</p>
+  <div class="codeblock">
+    <div class="codehead"><span>A skin of your own</span><button class="copy">copy</button></div>
+<pre>.my-desk {
+  <span class="c-p">--clobber-font</span>: <span class="c-s">"Inter"</span>, system-ui, sans-serif;
+  <span class="c-p">--clobber-mono</span>: <span class="c-s">"Roboto Mono"</span>, monospace;
+  <span class="c-p">--clobber-bg</span>: #0b0f14;
+  <span class="c-p">--clobber-panel</span>: #121820;
+  <span class="c-p">--clobber-sunken</span>: #0b0f14;
+  <span class="c-p">--clobber-fg</span>: #e7edf5;
+  <span class="c-p">--clobber-muted</span>: #7d8b9c;
+  <span class="c-p">--clobber-grid</span>: #223040;
+  <span class="c-p">--clobber-grid-soft</span>: #18222e;
+  <span class="c-p">--clobber-bid</span>: #2bb673;
+  <span class="c-p">--clobber-ask</span>: #e05561;
+  <span class="c-p">--clobber-bid-wash</span>: rgba(43,182,115,.14);
+  <span class="c-p">--clobber-ask-wash</span>: rgba(224,85,97,.14);
+  <span class="c-p">--clobber-accent</span>: #2bb673;
+  <span class="c-p">--clobber-accent-fg</span>: #08131d;
+  <span class="c-p">--clobber-badge</span>: #f0bb48;
+  <span class="c-p">--clobber-radius</span>: 3px;
+  <span class="c-p">--clobber-pad</span>: 10px;
+  <span class="c-p">--clobber-row</span>: 20px;
+}</pre>
+  </div>
+  <p>Canvases cannot inherit a CSS variable the way markup does, so the depth and candle components
+  read the values and repaint. A skin change anywhere above them is observed; a host that swaps a
+  stylesheet wholesale calls <code>retheme()</code>.</p>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <span>Clobber</span>
+  <span><a href="https://docs.clobberhq.com/">API reference</a> &middot; <a href="https://clobberhq.com/">clobberhq.com</a> &middot; <a href="https://dashboard.clobberhq.com/">Sandbox</a></span>
+</footer>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

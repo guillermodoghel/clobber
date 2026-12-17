@@ -1,0 +1,11 @@
+goos: linux
+goarch: arm64
+pkg: github.com/clobberhq/clobber/journal
+BenchmarkAppendSerial-2       	    1732	   2250962 ns/op	     397 B/op	      10 allocs/op
+BenchmarkAppendConcurrent/2_writers-2         	     982	   2556903 ns/op	     401 B/op	      10 allocs/op
+BenchmarkAppendConcurrent/8_writers-2         	    3760	    664447 ns/op	     399 B/op	      10 allocs/op
+BenchmarkAppendConcurrent/32_writers-2        	   10000	    384659 ns/op	     400 B/op	      10 allocs/op
+BenchmarkAppendConcurrent/64_writers-2        	   10000	    385054 ns/op	     400 B/op	      10 allocs/op
+BenchmarkAppendConcurrent/128_writers-2       	   10000	    396745 ns/op	     400 B/op	      10 allocs/op
+PASS
+ok  	github.com/clobberhq/clobber/journal	21.152s

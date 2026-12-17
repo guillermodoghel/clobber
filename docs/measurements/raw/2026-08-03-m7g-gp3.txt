@@ -1,0 +1,62 @@
+Warning: Permanently added '3.230.1.84' (ED25519) to the list of known hosts.
+Linux 6.12.94-123.192.amzn2023.aarch64 aarch64
+go version go1.24.1 linux/arm64
+/dev/nvme1n1   ext4  25626852    28  24299720   1% /data
+===== BenchmarkAppend =====
+goos: linux
+goarch: arm64
+pkg: github.com/clobberhq/clobber/journal
+BenchmarkAppendSerial-2       	    2008	   2331289 ns/op	     398 B/op	      10 allocs/op
+BenchmarkAppendConcurrent/2_writers-2         	    1090	   2221354 ns/op	     402 B/op	      10 allocs/op
+BenchmarkAppendConcurrent/8_writers-2         	    3468	    665281 ns/op	     399 B/op	      10 allocs/op
+BenchmarkAppendConcurrent/32_writers-2        	    7442	    324380 ns/op	     400 B/op	      10 allocs/op
+BenchmarkAppendConcurrent/64_writers-2        	   10000	    359158 ns/op	     400 B/op	      10 allocs/op
+BenchmarkAppendConcurrent/128_writers-2       	   10000	    336242 ns/op	     401 B/op	      10 allocs/op
+PASS
+ok  	github.com/clobberhq/clobber/journal	19.325s
+===== TestPerfReport journal,recovery =====
+go: downloading pgregory.net/rapid v1.3.0
+=== RUN   TestPerfReport
+
+=== Clobber performance, linux/arm64, 2 cores, go1.24.1 ===
+
+Two flows throughout. "no cross" is passive insertion into a book that cannot
+match; "matching" is order flow that crosses, retires orders and cancels live
+ones. The workload line under each result says which is which, in counters.
+
+with the journal, one writer, every command fsynced: no cross flow
+  throughput  378 commands/s
+  latency     p50 2.647995ms, p99 2.922162ms, p999 3.836811ms, max 16.232823ms
+
+with the journal, one writer, every command fsynced: matching flow
+  throughput  377 commands/s
+  latency     p50 2.64756ms, p99 2.937235ms, p999 3.525157ms, max 8.258617ms
+
+journal alone, 8 writers in flight (the journal cannot tell the flows apart)
+  throughput  1,542 commands/s
+  latency     p50 5.302945ms, p99 10.748335ms, p999 16.027967ms
+
+journal alone, 64 writers in flight (the journal cannot tell the flows apart)
+  throughput  2,434 commands/s
+  latency     p50 26.74078ms, p99 69.254556ms, p999 95.655815ms
+
+recovery after 100,000 commands of the no cross flow
+  state               100,000 resting, 100,000 orders retained in total
+  snapshot size       5,637 KiB
+  snapshot write      69.645ms
+  snapshot restore    85.552ms
+  replay               522,682 +/- 25,310 (4.8%), range 496,957 to 557,099, 3 reps
+                      (100,110 commands per replay, 0 refused, state verified by ledger hash)
+
+recovery after 100,000 commands of the matching flow
+  state               4 resting, 10,004 orders retained in total
+  snapshot size       593 KiB
+  snapshot write      6.452ms
+  snapshot restore    7.621ms
+  replay               389,433 +/- 4,755 (1.2%), range 383,324 to 394,923, 3 reps
+                      (100,110 commands per replay, 0 refused, state verified by ledger hash)
+
+--- PASS: TestPerfReport (654.84s)
+PASS
+ok  	github.com/clobberhq/clobber/difftest	654.854s
+===== done rc=0 =====

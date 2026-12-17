@@ -1,0 +1,16 @@
+=== loadgen: flow=matching accounts=8 duration=20s url=http://127.0.0.1:8080 ===
+market mkt_PdG7LttlABJ2 (LOADGEN-1786039982), 8 accounts credited 100000000.00 USDC each
+
+conc           reqs      req/s     errs        p50        p90        p99       p999        max
+1              6995      349.7        0     2.84ms     2.98ms     3.21ms     3.72ms     6.66ms
+8             29359     1467.7        0     5.42ms     5.67ms     6.06ms     6.79ms      8.6ms
+32           111823     5590.0      203     5.66ms      6.2ms     7.19ms     8.64ms    15.49ms
+  errors: 422 x 203 (sample: {"error":{"code":"insufficient_balance","message":"selling 20 short would leave 16 of contract:mkt_PdG7LttlABJ2 reserved by resting orders unbacked; cancel those first, or place one order for the whole size","param":"qty","request_id":"req_b4c399f604e9c2479e"}}
+)
+64           199125     9953.9       70     6.31ms     7.43ms     9.33ms    11.02ms    16.13ms
+  errors: 422 x 70 (sample: {"error":{"code":"insufficient_balance","message":"selling 16 short would leave 17 of contract:mkt_PdG7LttlABJ2 reserved by resting orders unbacked; cancel those first, or place one order for the whole size","param":"qty","request_id":"req_e048ba9521db713f23"}}
+)
+128          297050    14847.9        0      8.2ms    11.49ms    15.61ms    19.47ms    23.78ms
+
+box: <instance type>, <disk: gp3|io2|laptop-nvme>, <filesystem>, linux/arm64, 2 cores, go1.24.1, clobber unknown
+clobberd flags: <record -rate-limit and journal disk here>

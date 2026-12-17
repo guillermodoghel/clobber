@@ -1,0 +1,7 @@
+{
+  "11": {
+    "ledger": "340f5c7f940d272313bec488f4c53d12701266c7bd93934e738f52abf19a002d",
+    "events": "a5754df6ba409744055baa05640ad84a3190047043ec67c55f9e3e3d8b7c8c25",
+    "note": "recorded by go test ./difftest/ -run TestBehaviourCorpus -update-corpus"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "name": "@clobber/ui",
+  "version": "0.2.1",
+  "description": "Live market components for Clobber: order book, depth, candles, tape, venue ticker and a headless order ticket. Plain DOM, with React wrappers.",
+  "license": "Apache-2.0",
+  "homepage": "https://docs.clobberhq.com/ui/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guillermodoghel/clobber.git",
+    "directory": "ui"
+  },
+  "bugs": {
+    "url": "https://github.com/guillermodoghel/clobber/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./vanilla": {
+      "types": "./dist/vanilla/index.d.ts",
+      "import": "./dist/vanilla/index.js"
+    },
+    "./clobber-ui.css": "./dist/clobber-ui.css",
+    "./global": "./dist/clobber-ui.global.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/bundle.mjs",
+    "prepublishOnly": "npm run build && node scripts/check-exports.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "demo": "npm run build && node scripts/serve-demo.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "lightweight-charts": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^20.14.5",
+    "react": "^18.3.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  },
+  "keywords": [
+    "clobber",
+    "order book",
+    "trading",
+    "market data",
+    "websocket",
+    "candlestick",
+    "depth chart",
+    "ticker"
+  ],
+  "unpkg": "./dist/clobber-ui.global.js"
+}

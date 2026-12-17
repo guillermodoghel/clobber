@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share a market | Clobber</title>
+<meta name="description" content="A live Clobber market as a page anyone can open: order book, depth, candles and the tape, from a publishable key in the link. Settings and skin stay in your browser.">
+<link rel="canonical" href="https://docs.clobberhq.com/ui/share/">
+<meta property="og:title" content="Share a market | Clobber">
+<meta property="og:description" content="Paste an environment's publishable key and get a link that shows the market live: book, depth, candles and tape, in the skin you pick.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://docs.clobberhq.com/ui/share/">
+<meta property="og:image" content="https://clobberhq.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://clobberhq.com/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- The kit's stylesheet is the only palette on this page: the skin the reader picks has to
+     reach the chrome as well as the widgets, and a second stylesheet with a palette of its own
+     would win half the page and leave the setting looking broken. -->
+<link rel="stylesheet" href="../clobber-ui.css">
+<link rel="stylesheet" href="./share.css">
+<script src="../clobber-ui.global.js"></script>
+</head>
+<body data-clobber-skin="dashboard">
+
+<header class="bar">
+  <a class="logo" href="https://clobberhq.com/">clobber<span class="dot">.</span></a>
+  <div class="pickwrap">
+    <label class="sr" for="pick">Market</label>
+    <select id="pick" aria-label="Market"><option value="">no market yet</option></select>
+    <span class="dot-status" id="light" data-status="connecting" title="feed status"></span>
+  </div>
+  <div class="tools">
+    <button type="button" id="copy" class="btn">Copy link</button>
+    <button type="button" id="gear" class="btn ghost" aria-expanded="false" aria-controls="settings">Settings</button>
+  </div>
+</header>
+
+<p class="notice" id="notice" hidden></p>
+
+<main id="view" hidden>
+  <div id="strip" class="strip"></div>
+  <div id="market"></div>
+  <p class="foot">
+    Live from the environment's feed over one WebSocket, in your browser, with a publishable key.
+    The chart starts where you opened the page: a publishable key cannot read history, which is
+    <a href="https://docs.clobberhq.com/#authentication">by design</a>. Built with
+    <a href="https://docs.clobberhq.com/ui/">@clobber/ui</a>, the same components you can drop
+    into your own page.
+  </p>
+</main>
+
+<section id="gate" class="gate" hidden>
+  <h1>A market, as a link</h1>
+  <p class="lede">
+    Paste an environment's publishable key and this page draws the market live: the book, the
+    shape of it, the candles forming and every trade as it prints. Then the address bar is the
+    link you share, and whoever opens it sees the same market.
+  </p>
+  <form id="form" autocomplete="off">
+    <label class="field">
+      <span>Publishable key</span>
+      <input id="key" name="key" type="text" spellcheck="false" placeholder="pk_test_..." required>
+      <em>Starts with <code>pk_test_</code> or <code>pk_live_</code>. Never an API key: those are
+        secret, and one in a browser lets anyone drain every account on your platform.</em>
+    </label>
+    <div class="row">
+      <label class="field">
+        <span>Feed</span>
+        <select id="env">
+          <option value="wss://feed-sandbox.clobberhq.com">Sandbox</option>
+          <option value="wss://feed.clobberhq.com">Production</option>
+          <option value="custom">Another endpoint</option>
+        </select>
+      </label>
+      <label class="field" id="customwrap" hidden>
+        <span>Endpoint</span>
+        <input id="custom" type="text" spellcheck="false" placeholder="wss://feed.example.com">
+      </label>
+      <label class="field">
+        <span>Market <i>optional</i></span>
+        <input id="symbol" type="text" spellcheck="false" placeholder="WILL-IT-RAIN-BA">
+        <em>Leave it empty and the page lists what the environment has.</em>
+      </label>
+    </div>
+    <p class="err" id="gate-err" hidden></p>
+    <button type="submit" class="btn primary">Open the market</button>
+  </form>
+  <ul class="fine">
+    <li>The link is one id after the <code>#</code>, and a fragment is the part of a URL browsers
+      never send to a server. The key stays between the people you give the link to.</li>
+    <li>The id is an encoding, not a secret: whoever holds the link can read the publishable key
+      back out of it. That is fine, and it is the point of a publishable key. What the id avoids
+      is a link that reads like a spilled credential.</li>
+    <li>A publishable key grants public channels and nothing else: no orders, no balances, no
+      account data. That is what makes it publishable.</li>
+    <li>If the key restricts origins, allow <code>docs.clobberhq.com</code> or the feed will
+      refuse this page with close code 4001.</li>
+  </ul>
+</section>
+
+<aside id="settings" class="drawer" hidden aria-label="Settings">
+  <div class="drawerhead">
+    <b>Settings</b>
+    <button type="button" id="close" class="btn ghost" aria-label="Close settings">close</button>
+  </div>
+  <div class="group">
+    <span class="gl">Skin</span>
+    <div class="chips" id="skins"></div>
+  </div>
+  <div class="group">
+    <span class="gl">Panels</span>
+    <div class="checks" id="panels"></div>
+  </div>
+  <div class="group">
+    <span class="gl">Candles</span>
+    <select id="interval"></select>
+  </div>
+  <div class="group">
+    <span class="gl">Book rows</span>
+    <select id="depth"></select>
+  </div>
+  <div class="group">
+    <span class="gl">Tape rows</span>
+    <select id="tape"></select>
+  </div>
+  <div class="group">
+    <label class="check"><input type="checkbox" id="strip-on"> <span>Venue strip</span></label>
+  </div>
+  <div class="group">
+    <button type="button" id="change" class="btn ghost">Change key or market</button>
+    <button type="button" id="forget" class="btn ghost">Forget my settings</button>
+  </div>
+  <p class="fineprint">
+    Settings and skin live in this browser's local storage, not in the link and not on a server.
+    A link you receive sets them only on your first visit, so your own choices survive somebody
+    else's screenshot.
+  </p>
+</aside>
+
+<script type="module" src="./share.js"></script>
+</body>
+</html>

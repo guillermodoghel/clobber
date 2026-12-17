@@ -1,0 +1,334 @@
+{
+  "name": "Solada corridor",
+  "description": "The SOL/ADA testnet corridor as soladad pushes it: the solvency picture first (what the vaults hold on chain against what the Clobber ledger owes), then the flow of swaps, then the health of the watchers and the box. Source: deploy/datadog/solada-dashboard.json in the clobber repo; apply with deploy/datadog/apply.sh solada-dashboard.json. The $corridor variable is the corridor:<market> tag every solada series carries; $cell is the clobberd cell the daemon shares its box with. Ported from Datadog, rebuilt native in NRQL.",
+  "permissions": "PUBLIC_READ_WRITE",
+  "pages": [
+    {
+      "name": "Solada corridor",
+      "description": "",
+      "widgets": [
+        {
+          "title": "",
+          "layout": {
+            "column": 1,
+            "row": 1,
+            "width": 12,
+            "height": 1
+          },
+          "visualization": {
+            "id": "viz.markdown"
+          },
+          "rawConfiguration": {
+            "text": "## Liquidity, the solvency picture"
+          }
+        },
+        {
+          "title": "SOL: vault on chain against ledger owed",
+          "layout": {
+            "column": 1,
+            "row": 2,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT average(solada.vault_onchain), average(solada.escrow_onchain), average(solada.ledger_total) FROM Metric WHERE corridor = 'SOL-ADA' AND currency = 'SOL' TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "ADA: vault on chain against ledger owed",
+          "layout": {
+            "column": 5,
+            "row": 2,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT average(solada.vault_onchain), average(solada.escrow_onchain), average(solada.ledger_total) FROM Metric WHERE corridor = 'SOL-ADA' AND currency = 'ADA' TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "Proof of reserves margin by currency (below zero the corridor owes more than it holds)",
+          "layout": {
+            "column": 9,
+            "row": 2,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT average(solada.por_margin) FROM Metric WHERE corridor = 'SOL-ADA' FACET currency TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "Market maker inventory by currency (the part of the ledger that is ours)",
+          "layout": {
+            "column": 1,
+            "row": 5,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT average(solada.mm_inventory) FROM Metric WHERE corridor = 'SOL-ADA' FACET currency TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "",
+          "layout": {
+            "column": 1,
+            "row": 8,
+            "width": 12,
+            "height": 1
+          },
+          "visualization": {
+            "id": "viz.markdown"
+          },
+          "rawConfiguration": {
+            "text": "## Corridor flow"
+          }
+        },
+        {
+          "title": "Swaps by state",
+          "layout": {
+            "column": 1,
+            "row": 9,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT average(solada.swaps) FROM Metric WHERE corridor = 'SOL-ADA' FACET state TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "Swaps created and how they ended, per second",
+          "layout": {
+            "column": 5,
+            "row": 9,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT rate(sum(solada.swaps_created.count), 1 second), rate(sum(solada.swaps_done.count), 1 second), rate(sum(solada.swaps_failed.count), 1 second), rate(sum(solada.swaps_expired.count), 1 second) FROM Metric WHERE corridor = 'SOL-ADA' TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "Payouts per second by chain",
+          "layout": {
+            "column": 9,
+            "row": 9,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT rate(sum(solada.payouts.count), 1 second) FROM Metric WHERE corridor = 'SOL-ADA' FACET chain TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "Creations the daemon's own limits refused, per second",
+          "layout": {
+            "column": 1,
+            "row": 12,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT rate(sum(solada.throttle_rejections.count), 1 second) FROM Metric WHERE corridor = 'SOL-ADA' TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "",
+          "layout": {
+            "column": 1,
+            "row": 15,
+            "width": 12,
+            "height": 1
+          },
+          "visualization": {
+            "id": "viz.markdown"
+          },
+          "rawConfiguration": {
+            "text": "## Health"
+          }
+        },
+        {
+          "title": "Seconds since each watcher last completed a poll",
+          "layout": {
+            "column": 1,
+            "row": 16,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT max(solada.watcher_last_success_age_seconds) FROM Metric WHERE corridor = 'SOL-ADA' FACET chain TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "Quote spread, basis points of the mid",
+          "layout": {
+            "column": 5,
+            "row": 16,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT average(solada.quote_spread_bps) FROM Metric WHERE corridor = 'SOL-ADA' TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "Quote mid, settlement per unit of base",
+          "layout": {
+            "column": 9,
+            "row": 16,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT average(solada.quote_mid) FROM Metric WHERE corridor = 'SOL-ADA' TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        },
+        {
+          "title": "The box the corridor shares: cell RSS and swap used (nonzero means paging)",
+          "layout": {
+            "column": 1,
+            "row": 19,
+            "width": 4,
+            "height": 3
+          },
+          "visualization": {
+            "id": "viz.line"
+          },
+          "rawConfiguration": {
+            "nrqlQueries": [
+              {
+                "accountId": 1234567,
+                "query": "SELECT average(clobber.process_rss_bytes), average(clobber.host_swap_used_bytes) FROM Metric WHERE cell = 'sandbox-1' TIMESERIES"
+              }
+            ],
+            "platformOptions": {
+              "ignoreTimeRange": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

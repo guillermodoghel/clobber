@@ -1,0 +1,197 @@
+/* The concert tickets demo's own look (CLO-289): a stadium show's page, not a
+   sandbox screen, so it does not use the design system's instrument. Every rule
+   is scoped under .tix so nothing leaks into the dashboard. Violet is the box
+   office, coral the fans' resale, teal a bid. */
+.tix{
+  --ground:#F5F2EC;--surface:#FFFFFF;--sunken:#EBE6DC;--ink:#1B1628;--muted:#625B70;--rule:#DDD6CA;
+  --house:#5B2BD9;--house-fg:#FFFFFF;--house-wash:rgba(91,43,217,.12);
+  --resale:#C9471C;--resale-wash:rgba(201,71,28,.12);
+  --bidc:#0E7A6A;--bid-wash:rgba(14,122,106,.11);
+  --agent:#2C58CF;--agent-wash:rgba(44,88,207,.12);
+  --out:#CFC8BB;--stage:#1B1628;--stage-fg:#F5F2EC;--shadow:0 12px 32px rgba(27,22,40,.14);
+  --display:var(--tix-display), "Arial Narrow", Impact, sans-serif;
+  --body:var(--tix-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:var(--tix-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  min-height:100vh;padding-inline:16px;padding-block:0 56px;color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  .tix{
+    color-scheme:dark;
+    --ground:#0F0B18;--surface:#181224;--sunken:#0B0812;--ink:#EEE9F7;--muted:#A49CB6;--rule:#2B2439;
+    --house:#A98BFF;--house-fg:#140D24;--house-wash:rgba(169,139,255,.16);
+    --resale:#FF8C5E;--resale-wash:rgba(255,140,94,.15);
+    --bidc:#41D1B6;--bid-wash:rgba(65,209,182,.13);
+    --agent:#8DB0FF;--agent-wash:rgba(141,176,255,.15);
+    --out:#3A3249;--stage:#EEE9F7;--stage-fg:#0F0B18;--shadow:0 12px 32px rgba(0,0,0,.55);
+  }
+}
+.tix *{box-sizing:border-box}
+.tix .wrap{max-width:1200px;margin:0 auto}
+.tix .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tix button,.tix input{font:inherit;color:inherit}
+.tix button{cursor:pointer}
+.tix button:disabled{cursor:default;opacity:.55}
+.tix :focus-visible{outline:2px solid var(--house);outline-offset:2px}
+.tix a{color:var(--house)}
+.tix .muted{color:var(--muted)}
+.tix .small{font-size:13px}
+.tix .note{color:var(--muted);font-size:14px;max-width:80ch}
+.tix .warn{color:var(--resale)}
+.tix h2{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.05;margin:0;letter-spacing:.01em;text-transform:uppercase}
+.tix h3{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:700}
+.tix h3.gap{margin-top:18px}
+
+/* hero */
+.tix .hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;padding-block:32px 20px}
+.tix .eyebrow{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tix .hero h1{font-family:var(--display);font-weight:900;font-size:clamp(52px,11vw,104px);line-height:.86;margin:6px 0 0;text-transform:uppercase;letter-spacing:-.005em}
+.tix .tour{margin:8px 0 0;font-family:var(--display);font-weight:700;font-size:clamp(20px,3.4vw,28px);text-transform:uppercase;letter-spacing:.04em;color:var(--house)}
+.tix .when{margin:4px 0 0;color:var(--muted)}
+.tix .tabs{display:flex;gap:4px;background:var(--sunken);padding:4px;border-radius:999px}
+.tix .tabs button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tix .tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* numbers */
+.tix .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin-bottom:22px}
+.tix .kpis div{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tix .kpis .num{font-size:20px;font-weight:500}
+.tix .kpis small{color:var(--muted);font-size:12px;line-height:1.3}
+
+/* shows */
+.tix .shows{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:thin}
+.tix .show{flex:0 0 auto;min-width:112px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.tix .show[aria-pressed="true"]{border-color:var(--house);box-shadow:0 0 0 2px var(--house-wash);}
+.tix .show-dow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tix .show-date{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.05;text-transform:uppercase}
+.tix .show-from{font-size:13px;color:var(--muted)}
+.tix .meter{display:block;width:100%;height:4px;background:var(--sunken);border-radius:2px;margin-top:6px;overflow:hidden}
+.tix .meter i{display:block;height:100%;background:var(--house)}
+
+/* map and panel */
+.tix .stage-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+.tix .map-card,.tix .panel{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+.tix .map-head p{margin:4px 0 0;font-size:13px}
+.tix .stadium{display:block;width:100%;height:auto;margin:14px 0 6px}
+.tix .stadium .zone{cursor:pointer;outline:none}
+.tix .stadium .zone path{stroke:var(--out);transition:stroke .2s}
+.tix .stadium .zone rect{fill:var(--out);transition:fill .2s}
+.tix .stadium .zone.house path{stroke:var(--house)}
+.tix .stadium .zone.house rect{fill:var(--house)}
+.tix .stadium .zone.resale path{stroke:var(--resale)}
+.tix .stadium .zone.resale rect{fill:var(--resale)}
+.tix .stadium .zone path,.tix .stadium .zone rect{opacity:.55}
+.tix .stadium .zone.sel path,.tix .stadium .zone.sel rect,.tix .stadium .zone:hover path,.tix .stadium .zone:hover rect,.tix .stadium .zone:focus-visible path,.tix .stadium .zone:focus-visible rect{opacity:1}
+.tix .stadium .zone.sel rect{stroke:var(--ink);stroke-width:2}
+.tix .stadium text{font-family:var(--body);font-size:9px;font-weight:700;letter-spacing:.12em;fill:var(--ink);pointer-events:none}
+.tix .stadium .zone.house rect + text,.tix .stadium .zone.resale rect + text{fill:#fff}
+.tix .stadium .stage{fill:var(--stage)}
+.tix .stadium .stage-t{fill:var(--stage-fg);font-size:10px}
+.tix .stadium .ste-t{fill:var(--muted);font-size:7px}
+.tix .legend{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:0 0 12px;font-size:13px;color:var(--muted)}
+.tix .legend li{display:flex;align-items:center;gap:6px}
+.tix .sw{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--out)}
+.tix .sw.house{background:var(--house)}
+.tix .sw.resale{background:var(--resale)}
+.tix .section-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tix .sec{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--rule);background:transparent;border-radius:8px;padding:8px 10px;text-align:left;border-left-width:4px}
+.tix .sec.house{border-left-color:var(--house)}
+.tix .sec.resale{border-left-color:var(--resale)}
+.tix .sec.out,.tix .sec.closed{border-left-color:var(--out);color:var(--muted)}
+.tix .sec[aria-selected="true"]{background:var(--sunken);border-color:var(--ink)}
+.tix .sec-name{font-weight:600;font-size:14px}
+
+.tix .panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;align-items:flex-start}
+.tix .panel-head p{margin:4px 0 0}
+.tix .facts{display:flex;gap:14px;font-size:13px;color:var(--muted)}
+.tix .facts b{color:var(--ink);font-weight:500;margin-left:4px}
+.tix .buy{margin:18px 0 6px;padding:14px;border-radius:12px;background:var(--house-wash);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tix .qty{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:4px}
+.tix .qty button{width:32px;height:32px;border-radius:50%;border:0;background:var(--sunken);font-size:18px;line-height:1}
+.tix .qty .num{min-width:18px;text-align:center;font-size:17px}
+.tix .qty small{padding-right:10px;color:var(--muted)}
+.tix .primary{flex:1 1 200px;border:0;border-radius:999px;background:var(--house);color:var(--house-fg);font-weight:700;padding:12px 20px;font-size:16px}
+.tix .buy > p{flex-basis:100%;margin:0}
+.tix .bid{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.tix .bid label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.tix input{width:88px;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);font-family:var(--mono)}
+.tix .bid button,.tix .list-form button{border:1px solid var(--ink);background:transparent;border-radius:999px;padding:6px 14px;font-weight:600}
+
+.tix .books{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.tix .tiers,.tix .orders{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.tix .tiers li{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:center;font-size:14px}
+.tix .tiers .bar{height:8px;border-radius:4px;background:var(--sunken);overflow:hidden}
+.tix .tiers .bar i{display:block;height:100%;background:var(--house)}
+.tix .tiers li.now .num:first-child{color:var(--house);font-weight:500}
+.tix .tiers li.gone{color:var(--muted)}
+.tix .tiers li.gone .num:first-child{text-decoration:line-through}
+.tix .tiers li.next .bar i{opacity:.45}
+.tix .tiers .small{text-align:right}
+.tix .orders li{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;font-size:14px;padding:3px 6px;border-radius:6px}
+.tix .orders li.mine{background:var(--sunken)}
+.tix .orders .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tix .ask{color:var(--resale)}
+.tix .bidc{color:var(--bidc)}
+.tix .tag{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:999px;vertical-align:1px}
+.tix .tag.agent{background:var(--agent-wash);color:var(--agent)}
+.tix .tag.house{background:var(--house-wash);color:var(--house)}
+.tix .trend{margin-top:20px}
+.tix .spark{display:block;width:100%;height:64px}
+.tix .spark polyline{fill:none;stroke:var(--resale);stroke-width:2;vector-effect:non-scaling-stroke}
+.tix .spark line{stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:3 3}
+.tix .spark .face{stroke:var(--house)}
+.tix .spark .cap{stroke:var(--muted)}
+.tix .trend p{margin:4px 0 0}
+.tix .dash{display:inline-block;width:14px;border-top:1px dashed var(--muted);vertical-align:middle;margin:0 4px 0 8px}
+.tix .dash.face{border-color:var(--house);margin-left:0}
+
+/* tape */
+.tix .tape{margin-top:22px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:16px 18px}
+.tix .tape ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tix .tape li{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--rule);font-size:14px}
+.tix .tape li:first-child{border-top:0}
+.tix .tape time{color:var(--muted);font-size:12px}
+.tix .tape .price{font-size:14px}
+.tix .tape .k-primary .price{color:var(--house)}
+.tix .tape .k-resale .price,.tix .tape .k-sold_to_bid .price{color:var(--resale)}
+.tix .tape .k-bid .price{color:var(--bidc)}
+
+/* my tickets */
+.tix .wallet{font-size:17px;margin:4px 0 16px}
+.tix .wallet b{font-weight:500}
+.tix .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tix .ticket{background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.tix .stub{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:14px 16px;background:var(--house);color:var(--house-fg);border-bottom:2px dashed var(--surface)}
+.tix .ticket.pending .stub{background:var(--bidc)}
+.tix .stub-sec{font-family:var(--display);font-weight:800;font-size:24px;text-transform:uppercase;line-height:1.05}
+.tix .stub-qty{grid-row:span 2;align-self:center;font-size:22px}
+.tix .stub-day{font-size:13px;opacity:.9}
+.tix .ticket-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0;padding:12px 16px}
+.tix .ticket-facts dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tix .ticket-facts dd{margin:0}
+.tix .listing{margin:0;padding:8px 16px;border-top:1px solid var(--rule);display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+.tix .link{border:0;background:none;color:var(--resale);font-weight:600;margin-left:auto;padding:0}
+.tix .list-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px 14px;border-top:1px solid var(--rule)}
+.tix .list-form label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.tix .list-form input{width:72px}
+
+/* how */
+.tix .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-top:8px}
+.tix .how p{color:var(--muted)}
+.tix .how .note{grid-column:1/-1}
+
+.tix .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));background:var(--ink);color:var(--ground);padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:14px;z-index:10}
+
+@media (max-width:980px){
+  .tix .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tix .stage-grid{grid-template-columns:1fr}
+  .tix .how{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .tix .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tix .books{grid-template-columns:1fr}
+  .tix .tape li{grid-template-columns:1fr auto}
+  .tix .tape time{grid-column:1/-1}
+  .tix .tabs{width:100%;overflow-x:auto}
+}
+.tix .sec .num{white-space:nowrap;font-size:13px}

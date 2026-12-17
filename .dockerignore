@@ -1,0 +1,11 @@
+.git
+.github
+.data
+dashboard
+deploy
+docs
+onchain
+solada
+ui
+**/node_modules
+**/.env*

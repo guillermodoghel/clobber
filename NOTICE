@@ -1,0 +1,17 @@
+Clobber
+Copyright 2026 Guillermo Doghel
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+This product includes material derived from exchange-core
+(https://github.com/exchange-core/exchange-core), licensed under the
+Apache License, Version 2.0.
+
+  difftest/corpus_test.go restates, as Go commands and expected books, 15 of
+  the 36 scenarios in exchange-core's OrderBookBaseTest.java at commit 1177733
+  (2022-05-14). Changes: translated from Java to Go and adapted to Clobber's
+  engine API. The scenarios that were not ported, and why, are listed in
+  difftest/QUIRKS.md.
+
+exchange-core itself is not distributed here. difftest/oracle downloads the
+published Maven artifact when you build the optional comparison adapter.

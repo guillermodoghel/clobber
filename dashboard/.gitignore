@@ -1,0 +1,14 @@
+node_modules/
+# Without the trailing slash too: a worktree that borrows an install with a
+# symlink (ln -s ../clobber/dashboard/node_modules) is a FILE to git, and
+# `node_modules/` does not match it. Two sessions nearly committed one.
+node_modules
+.next/
+out/
+.env
+.env.local
+.env.*.local
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+.env*

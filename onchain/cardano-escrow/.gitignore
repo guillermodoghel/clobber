@@ -1,0 +1,6 @@
+# Aiken compilation artifacts
+artifacts/
+# Aiken's project working directory (compiled deps, intermediate build)
+build/
+# Aiken's default documentation export
+docs/

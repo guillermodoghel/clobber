@@ -1,0 +1,68 @@
+# Local development stack. The credentials here are public defaults and every port is bound to
+# localhost: do not use this file as it stands on a machine other people can reach.
+name: clobber
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # One cell: engine, journal, REST gateway and WebSocket feed. Postgres holds the query side
+  # (history, trades, candles); the journal in /data is the source of truth.
+  clobber:
+    build: .
+    image: clobber:local
+    command:
+      - -journal=/data
+      - -listen=:8080
+      - -feed-listen=:8081
+      - -admin-listen=:9090
+      - -bootstrap=env_local
+    environment:
+      CLOBBER_ADMIN_TOKEN: ${CLOBBER_ADMIN_TOKEN:-local-admin-token}
+      CLOBBER_FEED_TOKEN_SECRET: ${CLOBBER_FEED_TOKEN_SECRET:-0000000000000000000000000000000000000000000000000000000000000000}
+      CLOBBER_DSN: postgres://postgres:postgres@postgres:5432/postgres
+      CLOBBER_PG_SCHEMA: projection
+      CLOBBER_LOG_LEVEL: ${CLOBBER_LOG_LEVEL:-info}
+    ports:
+      - "127.0.0.1:${CLOBBER_PORT:-8080}:8080"
+      - "127.0.0.1:${CLOBBER_FEED_PORT:-8081}:8081"
+      - "127.0.0.1:${CLOBBER_ADMIN_PORT:-9090}:9090"
+    volumes:
+      - journal:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    stop_grace_period: 30s
+
+  # Optional bots that trade on every open market: CLOBBERSIM_KEY=ck_test_... docker compose --profile sim up
+  sim:
+    image: clobber:local
+    pull_policy: never
+    profiles: [sim]
+    entrypoint: ["clobbersim"]
+    command: ["-url=http://clobber:8080"]
+    environment:
+      CLOBBERSIM_KEY: ${CLOBBERSIM_KEY:-}
+    depends_on:
+      clobber:
+        condition: service_healthy
+
+volumes:
+  postgres:
+  journal:

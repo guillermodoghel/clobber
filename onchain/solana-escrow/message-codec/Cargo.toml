@@ -1,0 +1,21 @@
+# Its own workspace root on purpose: this keeps `cargo test` here isolated from
+# the Anchor workspace one directory up, so the byte-format tests run with no
+# Anchor or Solana dependency to download. The Anchor program still consumes it
+# as a plain path dependency.
+[workspace]
+
+[package]
+name = "solada-message-codec"
+version = "0.1.0"
+edition = "2021"
+description = "Pure, dependency-free reference of the Solada v2 attestation byte format and the Ed25519 native-program instruction layout. Shared by the Anchor program so the signed bytes are computed in exactly one place. Host-testable against the frozen Go vectors."
+license = "MIT"
+
+# No dependencies on purpose: this crate is the single source of truth for the
+# canonical attestation encoding, it compiles for the Solana BPF target and for
+# the host, so its unit tests run under plain `cargo test` with no Solana
+# toolchain and prove byte parity with the Go reference (solada/attest).
+[dependencies]
+
+[lib]
+name = "solada_message_codec"

@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-ink font-sans text-fg antialiased;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md border border-edge bg-panel px-4 py-2 text-sm font-medium text-fg transition-colors hover:border-dim disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+/* The primary action on a light surface is ink, never the accent: solid, one
+   per screen. The design system says so and the landing does the same. */
+.btn-primary {
+  @apply border-fg bg-fg text-ink hover:border-dim hover:bg-dim;
+}
+
+.btn-danger {
+  @apply border-danger/40 bg-danger/10 text-danger hover:border-danger hover:bg-danger/20;
+}
+
+.input {
+  @apply rounded-md border border-edge bg-ink px-3 py-2 text-sm text-fg placeholder-dim outline-none focus:border-fg;
+}
+
+.panel {
+  @apply rounded-lg border border-edge bg-panel;
+}
+
+.code-block {
+  @apply overflow-x-auto rounded-md border border-edge bg-ink p-3 font-mono text-xs leading-relaxed text-fg;
+}

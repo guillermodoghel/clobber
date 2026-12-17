@@ -1,0 +1,25 @@
+{
+  "hash": "f6071829f6071829f6071829f6071829f6071829f6071829f6071829f6071829",
+  "inputs": [
+    {
+      "address": "addr_test1vz3pl0eqrn5m8xzk9frq6gzxjw2gqjmrqcm5crgpu2yzz2qh5dt0v",
+      "amount": [{ "unit": "lovelace", "quantity": "5400000" }],
+      "tx_hash": "4444555566667777888899990000111122223333aaaabbbbccccddddeeeeffff",
+      "output_index": 0,
+      "data_hash": null,
+      "collateral": false
+    }
+  ],
+  "outputs": [
+    {
+      "address": "addr_test1vz3pl0eqrn5m8xzk9frq6gzxjw2gqjmrqcm5crgpu2yzz2qh5dt0v",
+      "amount": [{ "unit": "lovelace", "quantity": "1000000" }],
+      "data_hash": null
+    },
+    {
+      "address": "addr_test1qq9prvx8ufwutkwxx6dsmn5xylq8k4z3ptl3rlxgnxfxvzk4qjqvjs7g9dcvrz7xkxfrz2yq5r4d9qz0hzq9k7mkxvsqz3d0ex",
+      "amount": [{ "unit": "lovelace", "quantity": "4200000" }],
+      "data_hash": null
+    }
+  ]
+}

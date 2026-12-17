@@ -1,0 +1,280 @@
+{
+  "preamble": {
+    "title": "clobberhq/solada-cardano-escrow",
+    "description": "Solada v2 non-custodial settlement: the Cardano escrow validator",
+    "version": "0.1.0",
+    "plutusVersion": "v3",
+    "compiler": {
+      "name": "Aiken",
+      "version": "v1.1.23+8949565"
+    },
+    "license": "Apache-2.0"
+  },
+  "validators": [
+    {
+      "title": "escrow.escrow.spend",
+      "datum": {
+        "title": "datum",
+        "schema": {
+          "$ref": "#/definitions/solada~1escrow~1EscrowDatum"
+        }
+      },
+      "redeemer": {
+        "title": "redeemer",
+        "schema": {
+          "$ref": "#/definitions/solada~1escrow~1EscrowRedeemer"
+        }
+      },
+      "parameters": [
+        {
+          "title": "state_policy",
+          "schema": {
+            "$ref": "#/definitions/cardano~1assets~1PolicyId"
+          }
+        },
+        {
+          "title": "state_name",
+          "schema": {
+            "$ref": "#/definitions/cardano~1assets~1AssetName"
+          }
+        },
+        {
+          "title": "network_id",
+          "schema": {
+            "$ref": "#/definitions/Int"
+          }
+        }
+      ],
+      "compiledCode": "5906dd01010022229800aba2aba1aba0aab9faab9eaab9dab9a9bae0049bae0039bad002488888888896600264653001300b00198059806000cdc3a4005300b0024888966002600460166ea800e2653001301000198081808800cdc3a400091119912cc004c00c0062b3001301237540150028b20268acc004c0200062646464b300130190028992cc004c01cc054dd5000c4c8c8c8c8c8c8c8c8c8c8ca60026eb4c0900066eb4c09002e6eb8c09002a6eb8c0900266eb8c0900226eb4c09001e6eb8c09001a6eb8c0900166eb4c0900126eb4c09000e6eb4c0900092222222222259800981800640722c816860480026046002604400260420026040002603e002603c002603a00260380026036002602c6ea80062c80a0c06000e2c80b0dd7180b800980b80098091baa00a8b202040402b30013001300f37540051980091119199119801001000912cc004006007132325980099b910060018acc004cdc7803000c4dd6980c001401501644cc010010c07000d0161bae30160013019001405c64646600200200c44b3001001801c4c8c96600266e440200062b30013371e010003137566032005005405d133004004301d003405c6eb8c05c004c0680050180a5eb7bdb180520009180a180a980a980a980a980a980a980a980a980a980a800c8c050c054c054c054c054c05400646028602a602a602a602a003230143015301530150019bc94a32301430153015301530153015301530150019180a180a800c8c050c054c054006602660206ea800a64660020026eb0c050c044dd5003112cc0040062980103d87a80008992cc004cdd7980b18099baa001006899ba548000cc0540052f5c113300300330170024044602a0028099222222222223322598009807180e1baa00389919912cc004c09000626464b30013370e900218109baa0018992cc004c050c088dd5000c4c8cc89660026054003132330010013758605400444b30010018acc00402a2b300130193027375404115980099baf00600f899b89300c3756602260506ea802cc030dd5980898141baa0088a504099132332259800cc004dd7181718159baa0129919b8a3371466e28cdc519b8a3371466e28cdc519b8a3371466e28c008dd6981798161baa003489201e0b1c09d14943c6a164ace974c3c0a4ecb6b6a40822a79e6807fb51aff178c1003011375c602a60586ea800cc044dd7180a18161baa0033011375c603060586ea800cc008dd6980c98161baa0033011375c603460586ea800cc044dd7181798181818181818181818181818161baa0033001375a602c60586ea800cc004dd698179818181818181818181818181818181818161baa0033001375a605e60606060606060606060606060606060606060586ea800cc004dd6980d98161baa0033016480426eb8c0b8c0bc00d72a8acc0056600260426eb4c0b8c0acdd500144cdc3a40086eb4c060c0acdd5001452820528acc00660026466446600400400244b30010018a508acc004cdc79bae30310010038a518998010011819000a05840bc6eb0c054c0b0dd50099bae3017302b37540054a14a2814a2b30015980099b8f375c605c60566ea8024dd7181718159baa012899baf3014302b37540126e9ccc0b4c05cc0acdd50011bac3014302b375402514a0814a2b30013371266e04c03cdd5980a18159baa00e375a602a60566ea8008c03cdd5980a18159baa00b8acc004c8cdc49bad3016302c37540066530010019bac3015302d3754045480010011112cc00400a200319800801cc0cc00a64b3001323259800981198189baa0018acc004cdd7a60103d87a8000301b3032375400513371e66e28c020cdc0241800205a6eb8c0d4c0c8dd5000803c52820608a5040c0606860626ea8004c0ccc0c0dd5000c4cdc0001180a1bab301930303754003100240b8606400480190301bae3019302b375400513259800981118159baa001899b89375a605e60586ea8004cdc1241a01e6eb4c06cc0b0dd5001c5282054302e302b3754602860566ea8c054c0acdd5010452820528a5040a514a0814a2941029452820528a5040a460580026028900118141baa020409914a0813226466006006605a0046eb8c0ac0050294590271bae3027001302800130233754003164084604a60446ea80062c8100c024c084dd50009811800c59021180a4c004dd59803980f1baa00180dc06900e19198008009bac3007301f375402844b30010018a5eb8226644b30015980099baf302530223754004604a60446ea80162603130013756601660446ea800a03f01e404914a08102266048004660080080031330040040014080604600260480028108c018c074dd51810180e9baa0038b20362337146600e90021b8d00100129800800d22100a4410040308b201c300f3754010300c3754007164028300b00130063754017149a26cac80201",
+      "hash": "e902d6ba00548a7bd4efc2c7315222c5a5e88463ceaa7a7999f0fb12"
+    },
+    {
+      "title": "escrow.escrow.else",
+      "redeemer": {
+        "schema": {}
+      },
+      "parameters": [
+        {
+          "title": "state_policy",
+          "schema": {
+            "$ref": "#/definitions/cardano~1assets~1PolicyId"
+          }
+        },
+        {
+          "title": "state_name",
+          "schema": {
+            "$ref": "#/definitions/cardano~1assets~1AssetName"
+          }
+        },
+        {
+          "title": "network_id",
+          "schema": {
+            "$ref": "#/definitions/Int"
+          }
+        }
+      ],
+      "compiledCode": "5906dd01010022229800aba2aba1aba0aab9faab9eaab9dab9a9bae0049bae0039bad002488888888896600264653001300b00198059806000cdc3a4005300b0024888966002600460166ea800e2653001301000198081808800cdc3a400091119912cc004c00c0062b3001301237540150028b20268acc004c0200062646464b300130190028992cc004c01cc054dd5000c4c8c8c8c8c8c8c8c8c8c8ca60026eb4c0900066eb4c09002e6eb8c09002a6eb8c0900266eb8c0900226eb4c09001e6eb8c09001a6eb8c0900166eb4c0900126eb4c09000e6eb4c0900092222222222259800981800640722c816860480026046002604400260420026040002603e002603c002603a00260380026036002602c6ea80062c80a0c06000e2c80b0dd7180b800980b80098091baa00a8b202040402b30013001300f37540051980091119199119801001000912cc004006007132325980099b910060018acc004cdc7803000c4dd6980c001401501644cc010010c07000d0161bae30160013019001405c64646600200200c44b3001001801c4c8c96600266e440200062b30013371e010003137566032005005405d133004004301d003405c6eb8c05c004c0680050180a5eb7bdb180520009180a180a980a980a980a980a980a980a980a980a980a800c8c050c054c054c054c054c05400646028602a602a602a602a003230143015301530150019bc94a32301430153015301530153015301530150019180a180a800c8c050c054c054006602660206ea800a64660020026eb0c050c044dd5003112cc0040062980103d87a80008992cc004cdd7980b18099baa001006899ba548000cc0540052f5c113300300330170024044602a0028099222222222223322598009807180e1baa00389919912cc004c09000626464b30013370e900218109baa0018992cc004c050c088dd5000c4c8cc89660026054003132330010013758605400444b30010018acc00402a2b300130193027375404115980099baf00600f899b89300c3756602260506ea802cc030dd5980898141baa0088a504099132332259800cc004dd7181718159baa0129919b8a3371466e28cdc519b8a3371466e28cdc519b8a3371466e28c008dd6981798161baa003489201e0b1c09d14943c6a164ace974c3c0a4ecb6b6a40822a79e6807fb51aff178c1003011375c602a60586ea800cc044dd7180a18161baa0033011375c603060586ea800cc008dd6980c98161baa0033011375c603460586ea800cc044dd7181798181818181818181818181818161baa0033001375a602c60586ea800cc004dd698179818181818181818181818181818181818161baa0033001375a605e60606060606060606060606060606060606060586ea800cc004dd6980d98161baa0033016480426eb8c0b8c0bc00d72a8acc0056600260426eb4c0b8c0acdd500144cdc3a40086eb4c060c0acdd5001452820528acc00660026466446600400400244b30010018a508acc004cdc79bae30310010038a518998010011819000a05840bc6eb0c054c0b0dd50099bae3017302b37540054a14a2814a2b30015980099b8f375c605c60566ea8024dd7181718159baa012899baf3014302b37540126e9ccc0b4c05cc0acdd50011bac3014302b375402514a0814a2b30013371266e04c03cdd5980a18159baa00e375a602a60566ea8008c03cdd5980a18159baa00b8acc004c8cdc49bad3016302c37540066530010019bac3015302d3754045480010011112cc00400a200319800801cc0cc00a64b3001323259800981198189baa0018acc004cdd7a60103d87a8000301b3032375400513371e66e28c020cdc0241800205a6eb8c0d4c0c8dd5000803c52820608a5040c0606860626ea8004c0ccc0c0dd5000c4cdc0001180a1bab301930303754003100240b8606400480190301bae3019302b375400513259800981118159baa001899b89375a605e60586ea8004cdc1241a01e6eb4c06cc0b0dd5001c5282054302e302b3754602860566ea8c054c0acdd5010452820528a5040a514a0814a2941029452820528a5040a460580026028900118141baa020409914a0813226466006006605a0046eb8c0ac0050294590271bae3027001302800130233754003164084604a60446ea80062c8100c024c084dd50009811800c59021180a4c004dd59803980f1baa00180dc06900e19198008009bac3007301f375402844b30010018a5eb8226644b30015980099baf302530223754004604a60446ea80162603130013756601660446ea800a03f01e404914a08102266048004660080080031330040040014080604600260480028108c018c074dd51810180e9baa0038b20362337146600e90021b8d00100129800800d22100a4410040308b201c300f3754010300c3754007164028300b00130063754017149a26cac80201",
+      "hash": "e902d6ba00548a7bd4efc2c7315222c5a5e88463ceaa7a7999f0fb12"
+    },
+    {
+      "title": "thread_token.thread_token.mint",
+      "redeemer": {
+        "title": "_redeemer",
+        "schema": {
+          "$ref": "#/definitions/Data"
+        }
+      },
+      "parameters": [
+        {
+          "title": "genesis_ref",
+          "schema": {
+            "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+          }
+        },
+        {
+          "title": "state_name",
+          "schema": {
+            "$ref": "#/definitions/ByteArray"
+          }
+        }
+      ],
+      "compiledCode": "5901060101002229800aba2aba1aba0aab9faab9eaab9dab9a9bae0024888888896600264653001300900198049805000cc0240092225980099b8748000c020dd500144c96600264660020026eb0c038c02cdd5001912cc00400629422b30013375e601e60186ea8c03c00404e29462660040046020002805100d44cdd79ba63232330010013756601e602060206020602060186ea80108966002003003899192cc004cdc8803000c56600266e3c01800626eacc03c00a00a806a26600800860260068068dd718068009808000a01c14bd6f7b6301ba63300c337606ea401d30010101004bd6f7b63045282010375c601860126ea800a2c8038601200260086ea802629344d9590021",
+      "hash": "8eb16c2cf970c7e9f8d3538f3811dbc955b0b1a8d2ab9933e3805ba4"
+    },
+    {
+      "title": "thread_token.thread_token.else",
+      "redeemer": {
+        "schema": {}
+      },
+      "parameters": [
+        {
+          "title": "genesis_ref",
+          "schema": {
+            "$ref": "#/definitions/cardano~1transaction~1OutputReference"
+          }
+        },
+        {
+          "title": "state_name",
+          "schema": {
+            "$ref": "#/definitions/ByteArray"
+          }
+        }
+      ],
+      "compiledCode": "5901060101002229800aba2aba1aba0aab9faab9eaab9dab9a9bae0024888888896600264653001300900198049805000cc0240092225980099b8748000c020dd500144c96600264660020026eb0c038c02cdd5001912cc00400629422b30013375e601e60186ea8c03c00404e29462660040046020002805100d44cdd79ba63232330010013756601e602060206020602060186ea80108966002003003899192cc004cdc8803000c56600266e3c01800626eacc03c00a00a806a26600800860260068068dd718068009808000a01c14bd6f7b6301ba63300c337606ea401d30010101004bd6f7b63045282010375c601860126ea800a2c8038601200260086ea802629344d9590021",
+      "hash": "8eb16c2cf970c7e9f8d3538f3811dbc955b0b1a8d2ab9933e3805ba4"
+    }
+  ],
+  "definitions": {
+    "ByteArray": {
+      "title": "ByteArray",
+      "dataType": "bytes"
+    },
+    "Data": {
+      "title": "Data",
+      "description": "Any Plutus data."
+    },
+    "Int": {
+      "dataType": "integer"
+    },
+    "List<ByteArray>": {
+      "dataType": "list",
+      "items": {
+        "$ref": "#/definitions/ByteArray"
+      }
+    },
+    "cardano/assets/AssetName": {
+      "title": "AssetName",
+      "dataType": "bytes"
+    },
+    "cardano/assets/PolicyId": {
+      "title": "PolicyId",
+      "dataType": "bytes"
+    },
+    "cardano/transaction/OutputReference": {
+      "title": "OutputReference",
+      "description": "An `OutputReference` is a unique reference to an output on-chain. The `output_index`\n corresponds to the position in the output list of the transaction (identified by its id)\n that produced that output",
+      "anyOf": [
+        {
+          "title": "OutputReference",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "transaction_id",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "output_index",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "solada/attestation/Attestation": {
+      "title": "Attestation",
+      "description": "The cell's signed statement that a swap owes a specific payout on a specific\n chain. Field order and widths are the wire format; see the build spec.",
+      "anyOf": [
+        {
+          "title": "Attestation",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "version",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "cell_id",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "market",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "swap_id",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "chain",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "recipient",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "currency",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "amount_minor",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "settle_seq",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "issued_at",
+              "$ref": "#/definitions/Int"
+            },
+            {
+              "title": "expiry",
+              "$ref": "#/definitions/Int"
+            }
+          ]
+        }
+      ]
+    },
+    "solada/escrow/EscrowDatum": {
+      "title": "EscrowDatum",
+      "description": "The escrow's on-chain state. cell_vk is the ed25519 key the escrow was\n initialized with; redeemed is the set of swap ids already paid.",
+      "anyOf": [
+        {
+          "title": "EscrowDatum",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": [
+            {
+              "title": "cell_vk",
+              "$ref": "#/definitions/ByteArray"
+            },
+            {
+              "title": "redeemed",
+              "$ref": "#/definitions/List<ByteArray>"
+            }
+          ]
+        }
+      ]
+    },
+    "solada/escrow/EscrowRedeemer": {
+      "title": "EscrowRedeemer",
+      "description": "Two ways to spend the escrow UTxO. Fund tops it up (anyone may add funds,\n nothing leaves). Payout releases the attested amount to the attested\n recipient.",
+      "anyOf": [
+        {
+          "title": "Fund",
+          "dataType": "constructor",
+          "index": 0,
+          "fields": []
+        },
+        {
+          "title": "Payout",
+          "dataType": "constructor",
+          "index": 1,
+          "fields": [
+            {
+              "title": "attestation",
+              "$ref": "#/definitions/solada~1attestation~1Attestation"
+            },
+            {
+              "title": "signature",
+              "$ref": "#/definitions/ByteArray"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1659 @@
+# Every environment variable the Clobber system reads: name, owning service, tier, required
+# and readable-back status, the consumer that reads it, and a one-line meaning. Names and
+# meaning only, never values. See docs/ENVIRONMENT.md for the model this encodes and how to
+# add a variable; regenerate the "-v" listing with scripts/env-names.sh -v.
+#
+# service is one of: dashboard, common, clobberd, clobber-cp, clobber-router, clobberlogs,
+# clobbersim, soladad, ci, workstation. Anything read by more than one service files under
+# common.
+#
+# required=false is the default for test-only and benchmark-only knobs (workstation/ci), so
+# scripts/env-names.sh does not scream about a laptop that never runs the soak. readable=false
+# is the exception among production/preview variables and always carries its reason in doc.
+
+[[var]]
+name     = "CLOBBER_CP_TEST_DSN"
+service  = "ci"
+tiers    = ["ci"]
+required = false
+readable = true
+consumer = "controlplane/pgstore_test.go"
+doc      = "Postgres DSN the control plane store's tests run against; skips the suite when unset."
+
+[[var]]
+name     = "CLOBBER_CRASH_KILLS"
+service  = "ci"
+tiers    = ["ci"]
+required = false
+readable = true
+consumer = "difftest/crash_test.go"
+doc      = "How many kill-and-recover cycles the crash test drives (nightly.yml sets 50)."
+
+[[var]]
+name     = "CLOBBER_INTEGRITY"
+service  = "ci"
+tiers    = ["ci"]
+required = false
+readable = true
+consumer = "difftest/integrity_test.go"
+doc      = "Set (any value) to run TestIntegrityReport, which writes the JSON the public integrity page renders from."
+
+[[var]]
+name     = "CLOBBER_INTEGRITY_OUT"
+service  = "ci"
+tiers    = ["ci"]
+required = false
+readable = true
+consumer = "difftest/integrity_test.go"
+doc      = "Output path for the integrity report JSON."
+
+[[var]]
+name     = "CLOBBER_RECONCILE_N"
+service  = "ci"
+tiers    = ["ci"]
+required = false
+readable = true
+consumer = "difftest/projection_reconcile_test.go"
+doc      = "Random commands per tenant for the projection reconcile test; default 10000 (nightly.yml raises it to 1,000,000)."
+
+[[var]]
+name     = "CLOBBER_TEST_PG"
+service  = "ci"
+tiers    = ["ci"]
+required = false
+readable = true
+consumer = "difftest package Postgres-backed tests"
+doc      = "Postgres DSN the projection/reconcile tests run against; set in both ci.yml and nightly.yml against a local service container."
+
+[[var]]
+name     = "CLOBBER_CP_DSN"
+service  = "clobber-cp"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "clobberd -mode controlplane"
+doc      = "Postgres DSN for the control plane's own store (cells, environments, keys, placement, rebalancing)."
+
+[[var]]
+name     = "CLOBBER_CP_REBALANCE"
+service  = "clobber-cp"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "clobberd -mode controlplane"
+doc      = "shadow (default, compute and log a plan but never move a tenant) or execute (M5 live migration). Anything else fails to start."
+
+[[var]]
+name     = "CLOBBER_CP_SIGNING_KEY_FILE"
+service  = "clobber-cp"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "clobberd -mode controlplane"
+doc      = "Path to a file holding a hex ed25519 seed: the control plane signs the routing table clobber-router polls with this key."
+
+[[var]]
+name     = "CLOBBER_CP_TOKEN_DASHBOARD"
+service  = "clobber-cp"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "clobberd -mode controlplane"
+doc      = "Bearer token the dashboard authenticates to the control plane with. An unauthenticated control plane must be impossible, so -mode controlplane refuses to start without it."
+
+[[var]]
+name     = "CLOBBER_CP_TOKEN_ROUTER"
+service  = "clobber-cp"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "clobberd -mode controlplane"
+doc      = "Bearer token clobber-router authenticates to the control plane with. Same all-or-nothing requirement as the dashboard token."
+
+[[var]]
+name     = "CLOBBER_ROUTER_CP_PUBKEY"
+service  = "clobber-router"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "clobber-router systemd unit (-cp-pubkey)"
+doc      = "Hex ed25519 public key the control plane signs routing tables with. Same EnvironmentFile-to-flag substitution as CLOBBER_ROUTER_CP_TOKEN."
+
+[[var]]
+name     = "CLOBBER_ROUTER_CP_TOKEN"
+service  = "clobber-router"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "clobber-router systemd unit (-cp-token)"
+doc      = "Bearer token for the control plane's router audience. clobber-router itself takes this only as a -cp-token flag; the systemd unit substitutes it from this variable in its EnvironmentFile (deploy/sandbox/clobber-router.env.example), so it is a real deploy-time variable with no direct os.Getenv call to grep for."
+
+[[var]]
+name     = "AWS_ACCESS_KEY_ID"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "blob/s3.go (journal S3 shipping, M4)"
+doc      = "Static AWS credential for S3 journal shipping. Optional: an instance profile or AWS_PROFILE can supply credentials instead."
+
+[[var]]
+name     = "AWS_PROFILE"
+service  = "clobberd"
+tiers    = ["workstation"]
+required = false
+readable = true
+consumer = "blob/s3.go (journal S3 shipping, M4)"
+doc      = "Named AWS CLI profile to source credentials from, when the static key pair is not set."
+
+[[var]]
+name     = "AWS_SECRET_ACCESS_KEY"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "blob/s3.go (journal S3 shipping, M4)"
+doc      = "Paired with AWS_ACCESS_KEY_ID. See that entry."
+
+[[var]]
+name     = "AWS_SESSION_TOKEN"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "blob/s3.go (journal S3 shipping, M4)"
+doc      = "Session token for temporary AWS credentials (STS), used alongside AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY when set."
+
+[[var]]
+name     = "CLOBBER_ADMIN_TOKEN"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "gateway admin listener (-admin-listen)"
+doc      = "Operator token for the admin surface: create tenants, mint and revoke keys. No token, no start."
+
+[[var]]
+name     = "CLOBBER_ATTEST_KEY"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "gateway attestation endpoint (P3/P4 escrow)"
+doc      = "Ed25519 seed (64 hex chars) or private key (128 hex chars) for the cell attestation signer. Unset leaves v2 attestation off and the routes unserved. Mutually exclusive with CLOBBER_ATTEST_KEY_FILE."
+
+[[var]]
+name     = "CLOBBER_ATTEST_KEY_FILE"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "gateway attestation endpoint (P3/P4 escrow)"
+doc      = "Path (mode 0600) to a file holding the same key CLOBBER_ATTEST_KEY carries directly. Never both."
+
+[[var]]
+name     = "CLOBBER_CANARY_KEY"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "deploy/sandbox/stage-unit.sh (the gateway standby smoke, CLO-167)"
+doc      = "A read-only key of a canary tenant, minted once on the box (deploy/sandbox/README.md) and read straight out of clobberd.env by the deploy script, not by clobberd itself. Absent, the smoke runs healthz and the engine link only, never a failure."
+
+[[var]]
+name     = "CLOBBER_DATADOG_TAGS"
+service  = "clobberd"
+tiers    = ["production", "preview", "development"]
+required = false
+readable = true
+consumer = "clobberd metrics/trace tagging (legacy fallback)"
+doc      = "Pre-New-Relic-migration name for CLOBBER_TAGS (cmd/clobberd/main.go tagsEnv()); still read behind it so a box that predates the move keeps working until its env file is edited."
+
+[[var]]
+name     = "CLOBBER_DSN"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "clobberd projection writer"
+doc      = "Postgres DSN for the projection (orders, fills, ledger history): the dashboard's Supabase, session pooler (:5432), never the :6543 transaction pooler."
+
+[[var]]
+name     = "CLOBBER_FEED_TOKEN_SECRET"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "feed (WS) token minting and verification"
+doc      = "Signing root for feed tokens (see docs M2). Rotating it invalidates every token derived from it."
+
+[[var]]
+name     = "CLOBBER_LOG_LEVEL"
+service  = "clobberd"
+tiers    = ["production", "preview", "development"]
+required = false
+readable = true
+consumer = "clobberd logger (internal/clog)"
+doc      = "debug, info (default), warn or error, optionally with ,console for the human readable encoder; production leaves it unset and gets JSON at info."
+
+[[var]]
+name     = "CLOBBER_OTLP_TRACES_URL"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "clobberd OTLP tracing"
+doc      = "Override for the OTLP traces endpoint; empty uses the New Relic exporter's regional default."
+
+[[var]]
+name     = "CLOBBER_PG_SCHEMA"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "clobberd projection writer"
+doc      = "Postgres schema the projection's tables live in. Needs a direct or session-pooled DSN."
+
+[[var]]
+name     = "CLOBBER_PROJECTION_ACCOUNT_RETENTION"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "clobberd projection retention sweep"
+doc      = "Shorter retention window for account-scoped history (fills, ledger, terminal orders); trades keep CLOBBER_PROJECTION_RETENTION so volume_24h stays honest. Empty means same as the main retention."
+
+[[var]]
+name     = "CLOBBER_PROJECTION_HOURS_RETENTION"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "clobberd projection retention sweep"
+doc      = "Retention window for market_hours, M5.4's hourly rollups (default 13 months, what billing needs)."
+
+[[var]]
+name     = "CLOBBER_PROJECTION_MINUTES_RETENTION"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "clobberd projection retention sweep"
+doc      = "Retention window for market_minutes, M5.4's raw per-market minute rollups. A minute is only trimmed once its hour has been rolled into market_hours."
+
+[[var]]
+name     = "CLOBBER_PROJECTION_RETENTION"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "clobberd projection retention sweep"
+doc      = "Trim projected history (trades, fills, ledger, terminal orders) older than this window, hourly. Empty keeps everything; open orders are never deleted either way."
+
+[[var]]
+name     = "CLOBBER_PROJECTION_SKIP_TENANTS"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "clobberd projection writer"
+doc      = "Comma separated tenant ids whose commands feed the projector's in-memory state but never reach the projection database (load tenants)."
+
+[[var]]
+name     = "CLOBBER_FEED_CONN_CAP_OVERRIDES"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "feed (WS) connection admission"
+doc      = "Per tenant concurrent WebSocket caps, tenant=N comma separated, overriding the feed's default for those tenants only. The default defends the box the engine shares with the feed; a tenant we run ourselves and have measured can be raised. Unreadable specs fail at boot rather than applying silently."
+
+[[var]]
+name     = "CLOBBER_SMOKE_SECONDS"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "gateway standby smoke gate (-smoke-listen, CLO-167)"
+doc      = "Seconds a standby with -smoke-listen set waits for -smoke-file before it exits 1 having never accepted on the shared sockets. Default 60; the -smoke-listen flag itself, not this var, is what turns the gate on."
+
+[[var]]
+name     = "CLOBBER_TRACE_SAMPLE"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "clobberd OTLP tracing"
+doc      = "Fraction of requests traced (0 to 1). Needs CLOBBER_NEWRELIC_LICENSE_KEY set: a sample rate with nowhere to send spans is a misconfiguration, not a quiet default."
+
+[[var]]
+name     = "CLOBBER_WEBHOOK_SECRET"
+service  = "clobberd"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "gateway webhook signer"
+doc      = "Signing root for outbound webhook payloads. Rotating it invalidates verification for anything already sent under the old key."
+
+[[var]]
+name     = "CLOBBER_DATADOG_API_KEY"
+service  = "clobberlogs"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "deploy/sandbox/clobberlogs.env.example (stale)"
+doc      = "Named in clobberlogs.env.example from before the 2026-08-31 Datadog-to-New-Relic migration (see memory clobber-observability-newrelic). clobberlogs now reads only CLOBBER_NEWRELIC_LICENSE_KEY; this name is not read anywhere in code. Flagged as a gap in docs/DECISIONS.md rather than silently dropped or silently kept as if live."
+
+[[var]]
+name     = "CLOBBERSIM_KEY"
+service  = "clobbersim"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "cmd/clobbersim (-key)"
+doc      = "Admin API key for the market maker sim's target environment. Sandbox only."
+
+[[var]]
+name     = "CLOBBERSIM_TARGETS_TOKEN"
+service  = "clobbersim"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "cmd/clobbersim"
+doc      = "Bearer token for CLOBBERSIM_TARGETS_URL, matching SIM_TARGETS_TOKEN on the dashboard side."
+
+[[var]]
+name     = "CLOBBERSIM_TARGETS_URL"
+service  = "clobbersim"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "cmd/clobbersim (-targets-url)"
+doc      = "Base URL of the dashboard's /api/sim/targets endpoint, when the sim discovers markets to make instead of taking them on the command line."
+
+[[var]]
+name     = "CLOBBER_CELL_ID"
+service  = "clobber-router"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "cmd/clobber-router (New Relic metrics push tag)"
+doc      = "Cell id tag on the router's own New Relic metric push (cell:<id>, or unknown when unset). sandbox-1 sets it to sandbox-1."
+
+[[var]]
+name     = "CLOBBER_NEWRELIC_LICENSE_KEY"
+service  = "common"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "clobberd metrics/trace push, clobberlogs forwarder, clobber-router metrics push"
+doc      = "New Relic ingest license key. clobberd needs it for tracing and for /metrics push; clobberlogs refuses to start without it; clobber-router's own hold gauges push under it too, off when unset (CLO-158). Read by more than one service, hence common."
+
+[[var]]
+name     = "CLOBBER_NEWRELIC_REGION"
+service  = "common"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "clobberd metrics/trace push, clobber-router metrics push"
+doc      = "New Relic data centre the metrics and traces go to: eu, or empty for the US one."
+
+[[var]]
+name     = "CLOBBER_TAGS"
+service  = "common"
+tiers    = ["production", "preview", "development"]
+required = false
+readable = true
+consumer = "clobberd and soladad metrics/trace tagging, clobber-router metrics push"
+doc      = "Comma separated extra tags on every pushed metrics series and on the trace resource, e.g. env:sandbox. Current name; CLOBBER_DATADOG_TAGS is the pre-migration name, still read as a fallback."
+
+[[var]]
+name     = "ADMIN_GITHUB_LOGINS"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "src/lib/staff.ts"
+doc      = "Comma separated GitHub logins (case-insensitive) allowed behind the staff-only operator screens (M5.4). An env var, not a database column, so staff status cannot be granted through the dashboard itself."
+
+[[var]]
+name     = "AUTH_GITHUB_ID"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "src/auth.ts (Auth.js GitHub provider, read implicitly)"
+doc      = "GitHub OAuth app client id. Same implicit-read note as AUTH_SECRET."
+
+[[var]]
+name     = "AUTH_GITHUB_SECRET"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "src/auth.ts (Auth.js GitHub provider, read implicitly)"
+doc      = "GitHub OAuth app client secret. Same implicit-read note as AUTH_SECRET."
+
+[[var]]
+name     = "AUTH_SECRET"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "src/auth.ts (Auth.js, read implicitly)"
+doc      = "Auth.js session encryption secret, read by the next-auth library itself rather than a literal process.env reference in this codebase. Generate with openssl rand -base64 32."
+
+[[var]]
+name     = "CELL_ADMIN_TOKEN"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "src/lib/cp.ts"
+doc      = "Bearer token for the cell admin listener, called directly only by staff-only screens (command tape, cell snapshot, per-tenant /metrics) until a usage endpoint lands on the control plane. Unset degrades those reads instead of crashing."
+
+[[var]]
+name     = "CELL_ADMIN_URL"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "src/lib/cp.ts"
+doc      = "Base URL of the cell admin listener. See CELL_ADMIN_TOKEN for what it gates and how it degrades when unset."
+
+[[var]]
+name     = "CELL_API_URL"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "src/lib/api.ts"
+doc      = "Base URL of the public API the management screens call. Defaults to https://api-sandbox.clobberhq.com."
+
+[[var]]
+name     = "CELL_FEED_URL"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "src/lib/types.ts / egress-check allowlist"
+doc      = "Base URL of the cell's public WS feed, the CELL_API_URL counterpart for the documented M2 feed."
+
+[[var]]
+name     = "CP_TOKEN"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "src/lib/cp-client.ts"
+doc      = "Bearer token the dashboard authenticates to the control plane with. Paired with CLOBBER_CP_TOKEN_DASHBOARD on the control plane side."
+
+[[var]]
+name     = "CP_URL"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "src/lib/cp-client.ts"
+doc      = "Control plane base URL. Every admin call touching placement, keys or limits goes through here (W6-D2), never straight to a cell."
+
+[[var]]
+name     = "DASHBOARD_KEK"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "src/lib/crypto.ts"
+doc      = "AES-256-GCM key (64 hex chars, 32 bytes) the dashboard encrypts its one stored secret under: the per-environment management API key. Missing or malformed fails loudly."
+
+[[var]]
+name     = "DATABASE_URL"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "src/lib/db.ts, dashboard Postgres"
+doc      = "The dashboard's own Postgres connection string (Neon, pooled, set by the Vercel Neon integration on store clobber-dashboard-db, iad1, since 2026-09-27; Non-sensitive, with its PG*/POSTGRES_*/DATABASE_URL_UNPOOLED siblings): users, orgs, environments, key metadata, the demos' tables. Also set directly in .github/workflows/ci.yml for the local Postgres service container the dashboard test suite runs against."
+
+[[var]]
+name     = "DEMO_ADMIN_KEY"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "src/lib/demo.ts"
+doc      = "The /demo backend's admin key for the demo tenant: the browser never sees a Clobber credential other than the publishable key, so writes go through server routes holding this."
+
+[[var]]
+name     = "DEMO_PUBLISHABLE_KEY"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "src/lib/demo.ts"
+doc      = "The demo tenant's publishable key (pk_...): the only Clobber credential the browser is allowed to see, used for reads straight to the feed."
+
+[[var]]
+name     = "DEMO_RESET_TOKEN"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "src/lib/demo.ts"
+doc      = "Guards the daily demo reset job."
+
+[[var]]
+name     = "CRON_SECRET"
+service  = "dashboard"
+tiers    = ["production"]
+required = true
+readable = false
+consumer = "src/app/demo/api/reset/route.ts, and Vercel itself"
+doc      = "The bearer Vercel's scheduler sends to the demo's daily turn. Vercel mints the header, not us: a cron job can carry no header of our choosing, so this is the only credential the schedule can present. Sensitive: it authorises a write."
+
+[[var]]
+name     = "DEMO_SESSION_SECRET"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "src/lib/demo.ts"
+doc      = "Signs the /demo passkey-backed session cookie: a stable, no-signup identity anchor for a visitor."
+
+[[var]]
+name     = "DEMO_TENANT_ID"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "src/lib/demo.ts"
+doc      = "The Clobber environment id the /demo backend's tenant lives in."
+
+[[var]]
+name     = "DEMO_TRADING_KEY"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "src/lib/demo.ts"
+doc      = "The /demo backend's trading key for the demo tenant, alongside DEMO_ADMIN_KEY."
+
+[[var]]
+name     = "AGENTS_ADMIN_KEY"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "src/lib/agents.ts"
+doc      = "The agent desk's admin key for the `agents` environment. The desk gives an agent an account and one grant on that environment; the agent never holds a Clobber credential of ours. Absent, /agents/api/* answers 503 and nothing else changes."
+
+[[var]]
+name     = "AGENTS_SESSION_SECRET"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "src/lib/agents.ts"
+doc      = "HMAC secret for the agent desk's session tokens. Rotating it invalidates every desk token; the accounts and their balances survive, and an agent gets a new token by rejoining with the same anchor."
+
+[[var]]
+name     = "AGENTS_ENVIRONMENT"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "src/lib/agents.ts"
+doc      = "The agent desk environment's id, carried for the record and for logs. The desk works without it: the admin key is what names the environment on the cell. Filed readable=false because the project's policy stores every variable Sensitive, so the registry says what is true rather than what was intended."
+
+[[var]]
+name     = "E2E_LOGIN_SECRET"
+service  = "dashboard"
+tiers    = ["preview", "development"]
+required = false
+readable = false
+consumer = "src/auth.ts credentials provider"
+doc      = "Gates the test-only credentials sign-in scripts/e2e-signup.mjs drives. MUST NEVER be set on a tier serving real users: its presence is the one thing standing between this provider and letting anyone sign in as anyone who guesses a login."
+
+[[var]]
+name     = "NEW_RELIC_ACCOUNT_ID"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "src/lib/newrelic.ts, scripts/status-series-check.mjs, deploy/newrelic/apply.py, deploy/newrelic/mark-deploy.py"
+doc      = "New Relic account id the dashboard's NerdGraph reads (operator admin trends, public status page) query against."
+
+[[var]]
+name     = "NEW_RELIC_CORRIDOR_DASHBOARD_URL"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "src/app/dashboard/admin/corridor/page.tsx"
+doc      = "Same kind of link as NEW_RELIC_DASHBOARD_URL, scoped to the Solada corridor's own dashboard."
+
+[[var]]
+name     = "NEW_RELIC_DASHBOARD_URL"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "src/lib/newrelic.ts"
+doc      = "Link from the operator Cell screen to the New Relic dashboard deploy/newrelic tooling creates."
+
+[[var]]
+name     = "NEW_RELIC_USER_KEY"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "src/lib/newrelic.ts, scripts/status-series-check.mjs, deploy/newrelic/apply.py, deploy/newrelic/policy-check.py, deploy/newrelic/mark-deploy.py (via deploy/sandbox/deploy-cell.sh, optional)"
+doc      = "New Relic user API key for NerdGraph reads and writes (dashboards, alerts, change tracking markers). Server side and workstation only, never reaches the client bundle and never goes on a box. Readable on purpose, and this row said false until 2026-09-01 while the store said otherwise: site/daily-check.sh pulls it to run the status series check and the alert policy check, and marking it Sensitive would put both back to skipping every day."
+
+[[var]]
+name     = "NODE_ENV"
+service  = "dashboard"
+tiers    = ["production", "preview", "development"]
+required = false
+readable = true
+consumer = "src/app/demo/api/session/route.ts (Next.js/Node convention)"
+doc      = "Standard Node/Next.js runtime mode, set by the platform rather than authored per environment. Read here only to decide the demo session cookie's secure flag."
+
+[[var]]
+name     = "SIM_TARGETS_TOKEN"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "src/app/api/sim/targets, src/app/api/admin/recreate-environments"
+doc      = "Operator-grade token the bot fleet (clobbersim's -targets-url/-targets-token) already holds, guarding the dashboard's market-target discovery endpoint. Matches CLOBBERSIM_TARGETS_TOKEN."
+
+[[var]]
+name     = "SOLADA_HOST_EXTRA"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "src/middleware.ts"
+doc      = "Extra hostname(s) middleware treats as the solada.clobberhq.com front door, for a preview deployment's generated hostname."
+
+[[var]]
+name     = "SOLADA_PK"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "src/lib/corridor.ts"
+doc      = "The corridor environment's publishable key (pk_...): the browser's read credential on the feed, the corridor's equivalent of DEMO_PUBLISHABLE_KEY."
+
+[[var]]
+name     = "SOLADA_READ_KEY"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "src/app/api/corridor/market-data/route.ts"
+doc      = "Read-only API key the corridor market-data route uses server-side."
+
+[[var]]
+name     = "SOLADA_URL"
+service  = "dashboard"
+tiers    = ["production", "preview"]
+required = true
+readable = true
+consumer = "src/app/api/solada/[...path]/route.ts"
+doc      = "Base URL of the soladad daemon the /api/solada proxy forwards to. Distinct from the SOLADA_* variables filed under soladad: this is the dashboard's own pointer at that service."
+
+[[var]]
+name     = "SOLADA_ACCOUNT_PREFIX"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -account-prefix"
+doc      = "Each swap trades from its own Clobber account, referenced <prefix>-<swap_id>. Default solada."
+
+[[var]]
+name     = "SOLADA_ATTESTATION_TOKEN"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "solada/cmd/soladad -attestation-token"
+doc      = "Operator bearer token for the cell attestation endpoint on the admin listener; empty falls back to the tenant admin key (all-in-one dev only)."
+
+[[var]]
+name     = "SOLADA_ATTESTATION_TTL"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -attestation-ttl"
+doc      = "Escrow mode only: how long a minted attestation stays valid before the escrow must refuse it; must comfortably exceed the time to submit a payout."
+
+[[var]]
+name     = "SOLADA_ATTESTATION_URL"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -attestation-url"
+doc      = "Escrow mode only: base URL of clobberd's admin listener that signs attestations (P5); empty falls back to SOLADA_CLOBBER_URL."
+
+[[var]]
+name     = "SOLADA_BLOCKFROST_KEY"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "solada/cmd/soladad -blockfrost-key"
+doc      = "Blockfrost project key for Cardano. Required with -chain-cardano cardano; belongs in the environment file, never a command line. Also read directly by onchain/cardano-escrow/client/cmd/escrow-admin."
+
+[[var]]
+name     = "SOLADA_BLOCKFROST_URL"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -blockfrost-url"
+doc      = "Override the Blockfrost base URL; empty means the network's own default."
+
+[[var]]
+name     = "SOLADA_CARDANO_CURRENCY"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-currency"
+doc      = "Clobber currency code ADA deposits are credited as."
+
+[[var]]
+name     = "SOLADA_CARDANO_DEPTH"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-depth"
+doc      = "Cardano finality in blocks behind the tip: the solvency dial, the executor's final depth, and confirmations_needed on the page. One number, three uses by design."
+
+[[var]]
+name     = "SOLADA_CARDANO_ESCROW_CELL_VK"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-escrow-cell-vk"
+doc      = "Escrow mode, real Cardano adapter: the cell ed25519 verification key stored in the escrow datum, hex. Only a genesis fund needs it."
+
+[[var]]
+name     = "SOLADA_CARDANO_ESCROW_GENESIS_INDEX"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-escrow-genesis-index"
+doc      = "Escrow mode, real Cardano adapter: the output index paired with SOLADA_CARDANO_ESCROW_GENESIS_TXHASH."
+
+[[var]]
+name     = "SOLADA_CARDANO_ESCROW_GENESIS_TXHASH"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-escrow-genesis-txhash"
+doc      = "Escrow mode, real Cardano adapter: the tx hash of the output the genesis mint consumes. Only a genesis fund needs it."
+
+[[var]]
+name     = "SOLADA_CARDANO_ESCROW_MINT_SCRIPT_CBOR"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-escrow-mint-script-cbor"
+doc      = "Escrow mode, real Cardano adapter: the applied one-shot state-token minting policy, hex. Only a genesis fund needs it."
+
+[[var]]
+name     = "SOLADA_CARDANO_ESCROW_NETWORK"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-escrow-network"
+doc      = "Escrow mode, real Cardano adapter: the testnet the escrow lives on (preprod|preview)."
+
+[[var]]
+name     = "SOLADA_CARDANO_ESCROW_SCRIPT_ADDRESS"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-escrow-script-address"
+doc      = "Escrow mode, real Cardano adapter: the escrow validator's bech32 script address (addr_test...)."
+
+[[var]]
+name     = "SOLADA_CARDANO_ESCROW_SIDECAR"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-escrow-sidecar"
+doc      = "Escrow mode, real Cardano adapter: path to the escrow's own Node sidecar (onchain/cardano-escrow/client/sidecar), separate npm ci from cardanosign's."
+
+[[var]]
+name     = "SOLADA_CARDANO_ESCROW_SPEND_SCRIPT_CBOR"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-escrow-spend-script-cbor"
+doc      = "Escrow mode, real Cardano adapter: the applied escrow spend validator, hex-encoded (aiken build output)."
+
+[[var]]
+name     = "SOLADA_CARDANO_ESCROW_STATE_NAME_HEX"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-escrow-state-name-hex"
+doc      = "Escrow mode, real Cardano adapter: the escrow state token asset name, hex."
+
+[[var]]
+name     = "SOLADA_CARDANO_ESCROW_STATE_POLICY_ID"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-escrow-state-policy-id"
+doc      = "Escrow mode, real Cardano adapter: the escrow state (thread) token policy id, hex."
+
+[[var]]
+name     = "SOLADA_CARDANO_EXPLORER"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-explorer"
+doc      = "Explorer URL template for a Cardano transaction, with one %s."
+
+[[var]]
+name     = "SOLADA_CARDANO_KEYSTORE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-keystore"
+doc      = "Directory for the per-swap Cardano deposit keys. Required with -chain-cardano cardano."
+
+[[var]]
+name     = "SOLADA_CARDANO_MAX"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-max"
+doc      = "Largest ADA deposit the page advertises, as a decimal string."
+
+[[var]]
+name     = "SOLADA_CARDANO_METADATA_LABEL"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-metadata-label"
+doc      = "Metadata label the withdrawal id is stamped under; how a lost payout is recovered from the chain, so it must stay exclusively ours."
+
+[[var]]
+name     = "SOLADA_CARDANO_MIN"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-min"
+doc      = "Smallest ADA deposit the corridor accepts, as a decimal string."
+
+[[var]]
+name     = "SOLADA_CARDANO_MIN_PAYOUT"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-min-payout"
+doc      = "Smallest ADA payout Cardano will accept, above the protocol's minimum output."
+
+[[var]]
+name     = "SOLADA_CARDANO_NETWORK"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-network"
+doc      = "preprod, preview or mainnet; decides the address prefix, so a wrong value fails loudly instead of deriving addresses on the wrong chain."
+
+[[var]]
+name     = "SOLADA_CARDANO_NODE_BIN"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-node-bin"
+doc      = "The Node interpreter that runs the signing sidecar. Default node."
+
+[[var]]
+name     = "SOLADA_CARDANO_PAYOUT_MODE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-payout-mode"
+doc      = "Override -payout-mode for the Cardano edge only (custodial|escrow); empty uses SOLADA_PAYOUT_MODE."
+
+[[var]]
+name     = "SOLADA_CARDANO_RECOVERY_GRACE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-recovery-grace"
+doc      = "How long an unresolved Cardano payout is left alone before a fresh send is allowed, since a transaction can sit in a mempool the metadata index cannot see."
+
+[[var]]
+name     = "SOLADA_CARDANO_SIDECAR"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-sidecar"
+doc      = "Path to solada/cardanosign/sidecar/index.js, the per-payout signer. Run npm ci there once per deploy. Required with -chain-cardano cardano."
+
+[[var]]
+name     = "SOLADA_CARDANO_SIDECAR_TIMEOUT"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-sidecar-timeout"
+doc      = "Bound on one sidecar invocation."
+
+[[var]]
+name     = "SOLADA_CARDANO_STATE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-state"
+doc      = "Directory for Cardano payout intent records, written before the sidecar runs. Required with -chain-cardano cardano."
+
+[[var]]
+name     = "SOLADA_CARDANO_VAULT_ADDRESS"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cardano-vault-address"
+doc      = "The Cardano vault's bech32 address, watched by the liquidity monitor. Empty means no vault_onchain/por_margin for ADA."
+
+[[var]]
+name     = "SOLADA_CARDANO_VAULT_KEY"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "solada/cmd/soladad -cardano-vault-key"
+doc      = "File holding the Cardano vault key as a CIP-5 ed25519_sk bech32 string. Exactly one of this and SOLADA_CARDANO_VAULT_MNEMONIC is required with -chain-cardano cardano."
+
+[[var]]
+name     = "SOLADA_CARDANO_VAULT_MNEMONIC"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "solada/cmd/soladad -cardano-vault-mnemonic"
+doc      = "File holding the Cardano vault BIP-39 mnemonic, the other way to name the same vault."
+
+[[var]]
+name     = "SOLADA_CELL_PUBKEY"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -cell-pubkey"
+doc      = "Escrow mode with the fake chain adapter only: base64 ed25519 public key the in-memory fake escrow verifies attestations against."
+
+[[var]]
+name     = "SOLADA_CHAIN_CARDANO"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -chain-cardano"
+doc      = "Cardano adapter set: cardano (preprod through Blockfrost and the signing sidecar), fake (in memory) or off."
+
+[[var]]
+name     = "SOLADA_CHAIN_SOLANA"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -chain-solana"
+doc      = "Solana adapter set: solana (devnet, the real one), fake (in memory) or off."
+
+[[var]]
+name     = "SOLADA_CLOBBER_ADMIN_KEY"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = true
+readable = false
+consumer = "solada/cmd/soladad -clobber-admin-key"
+doc      = "Admin API key: accounts and credits. Required; soladad refuses to start without it."
+
+[[var]]
+name     = "SOLADA_CLOBBER_TRADING_KEY"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "solada/cmd/soladad -clobber-trading-key"
+doc      = "Trading API key: orders and book reads. Defaults to the admin key when unset."
+
+[[var]]
+name     = "SOLADA_CLOBBER_URL"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -clobber-url"
+doc      = "Base URL of the clobberd cell serving the demo/corridor tenant."
+
+[[var]]
+name     = "SOLADA_CREATION_WINDOW"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -creation-window"
+doc      = "The window SOLADA_MAX_SWAPS_PER_IP_WINDOW counts over."
+
+[[var]]
+name     = "SOLADA_GENERATION"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -generation"
+doc      = "Demo generation marker: a new value expires whatever was in flight, which is what the daily reset wants."
+
+[[var]]
+name     = "SOLADA_LATE_DEPOSIT_GRACE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -late-deposit-grace"
+doc      = "How long an expired swap's address stays watched, so a late deposit is honoured rather than stranded."
+
+[[var]]
+name     = "SOLADA_LISTEN"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -listen"
+doc      = "Address to serve the swap API on; keep it on localhost behind the dashboard's proxy. Default 127.0.0.1:8081."
+
+[[var]]
+name     = "SOLADA_LOG_LEVEL"
+service  = "soladad"
+tiers    = ["production", "preview", "development"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -log-level"
+doc      = "debug, info (default), warn or error, optionally with ,console for the human readable encoder."
+
+[[var]]
+name     = "SOLADA_MARKET"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -market"
+doc      = "The pair market the corridor crosses through. Default SOL-ADA."
+
+[[var]]
+name     = "SOLADA_MAX_OPEN_SWAPS"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -max-open-swaps"
+doc      = "How many swaps may be in flight at once; POST /swaps is public and each call mints a chain address."
+
+[[var]]
+name     = "SOLADA_MAX_OPEN_SWAPS_PER_IP"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -max-open-swaps-per-ip"
+doc      = "How many swaps one client address may have in flight."
+
+[[var]]
+name     = "SOLADA_MAX_SWAPS_PER_IP_WINDOW"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -max-swaps-per-ip-window"
+doc      = "How many swaps one client address may create inside SOLADA_CREATION_WINDOW."
+
+[[var]]
+name     = "SOLADA_MM_ACCOUNTS"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -mm-accounts"
+doc      = "Comma separated Clobber account references holding the corridor's own inventory; the monitor reports them as mm_inventory in ledger_total."
+
+[[var]]
+name     = "SOLADA_MONITOR_COLLECT_EVERY"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -monitor-collect-every"
+doc      = "How often the monitor reads the chains and the ledger; pushes between collections repeat the last reading."
+
+[[var]]
+name     = "SOLADA_NEWRELIC_LICENSE_KEY"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "solada/cmd/soladad -newrelic-license-key"
+doc      = "New Relic ingest key for the corridor's own metrics push. Empty means off; /metrics still carries every number."
+
+[[var]]
+name     = "SOLADA_NEWRELIC_REGION"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -newrelic-region"
+doc      = "New Relic data centre for the corridor's metrics: eu, or empty for the US one."
+
+[[var]]
+name     = "SOLADA_ORDER_MODE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -order-mode"
+doc      = "limit_ioc (default, worst rate bounded by the limit) or market (max_slippage_bps)."
+
+[[var]]
+name     = "SOLADA_PAYOUT_FLOOR_MARGIN_BPS"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -payout-floor-margin-bps"
+doc      = "Head room a minimum deposit leaves above the destination chain's payout floor, on top of fee and slippage allowance."
+
+[[var]]
+name     = "SOLADA_PAYOUT_MODE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -payout-mode"
+doc      = "custodial (v0, raw vault transfer, default), escrow (v2 non-custodial, attestation submitted on-chain), or multisig (v1, not yet built)."
+
+[[var]]
+name     = "SOLADA_PAYOUT_RETRY_GRACE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -payout-retry-grace"
+doc      = "How long a payout whose send did not resolve is left alone before it is sent again."
+
+[[var]]
+name     = "SOLADA_POLL"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -poll"
+doc      = "How often the daemon polls the chains and advances swaps; Blockfrost's free tier wants at least 10s."
+
+[[var]]
+name     = "SOLADA_QUOTE_TTL"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -quote-ttl"
+doc      = "How long a book read is cached behind GET /quote."
+
+[[var]]
+name     = "SOLADA_REF_USDT"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -ref-usdt"
+doc      = "Reference cross rate the page shows next to the book, as a decimal string."
+
+[[var]]
+name     = "SOLADA_SLIPPAGE_BPS"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -slippage-bps"
+doc      = "How far past the top of book a swap is allowed to execute."
+
+[[var]]
+name     = "SOLADA_SOLANA_CONFIRMATIONS"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-confirmations"
+doc      = "Confirmations the page shows for the Solana side; the watcher's own finality policy actually gates a deposit."
+
+[[var]]
+name     = "SOLADA_SOLANA_CURRENCY"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-currency"
+doc      = "Clobber currency code SOL deposits are credited as."
+
+[[var]]
+name     = "SOLADA_SOLANA_DEVNET"
+service  = "soladad"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "onchain/solana-escrow/client, solada/solana devnet smoke tests"
+doc      = "Set (any value) to opt in to the live Solana devnet smoke test instead of skipping it."
+
+[[var]]
+name     = "SOLADA_SOLANA_DEVNET_ESCROW"
+service  = "soladad"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "onchain/solana-escrow/client devnet_test.go"
+doc      = "Set (any value) to opt in to the live Solana escrow devnet smoke test instead of skipping it."
+
+[[var]]
+name     = "SOLADA_SOLANA_ESCROW_AUTHORITY"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-escrow-authority"
+doc      = "The escrow PDA authority the escrow was initialized under (base58 pubkey); empty means the payer. Also read directly by onchain/solana-escrow/client devnet tests."
+
+[[var]]
+name     = "SOLADA_SOLANA_ESCROW_PAYER"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "solada/cmd/soladad -solana-escrow-payer"
+doc      = "Escrow mode, real Solana adapter: file holding the payer keypair that pays fees and submits escrow transactions. Authorizes nothing by itself; only the cell attestation releases funds."
+
+[[var]]
+name     = "SOLADA_SOLANA_ESCROW_PROGRAM"
+service  = "soladad"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "onchain/solana-escrow/client devnet_test.go"
+doc      = "Deployed escrow program id (base58) the devnet smoke test targets. Distinct from SOLADA_SOLANA_ESCROW_PROGRAM_ID, which is soladad's own runtime flag for the same value."
+
+[[var]]
+name     = "SOLADA_SOLANA_ESCROW_PROGRAM_ID"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-escrow-program-id"
+doc      = "Escrow mode, real Solana adapter: the deployed escrow program id (base58)."
+
+[[var]]
+name     = "SOLADA_SOLANA_ESCROW_SWAP_ID"
+service  = "soladad"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "onchain/solana-escrow/client devnet_test.go"
+doc      = "Swap id the devnet smoke test reads an existing escrow vault under."
+
+[[var]]
+name     = "SOLADA_SOLANA_EXPLORER"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-explorer"
+doc      = "Explorer URL template for a Solana transaction, with one %s."
+
+[[var]]
+name     = "SOLADA_SOLANA_HTTP_TIMEOUT"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-http-timeout"
+doc      = "Bound on one Solana JSON-RPC call."
+
+[[var]]
+name     = "SOLADA_SOLANA_KEYSTORE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-keystore"
+doc      = "Directory for the per-swap Solana deposit keys, one file per swap; v1 does not sweep, so losing it loses the deposits. Required with -chain-solana solana."
+
+[[var]]
+name     = "SOLADA_SOLANA_MAX"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-max"
+doc      = "Largest SOL deposit the page advertises, as a decimal string."
+
+[[var]]
+name     = "SOLADA_SOLANA_MIN"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-min"
+doc      = "Smallest SOL deposit the corridor accepts, as a decimal string."
+
+[[var]]
+name     = "SOLADA_SOLANA_MIN_PAYOUT"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-min-payout"
+doc      = "Smallest SOL payout Solana will accept, above the rent-exempt minimum so a fresh destination account can be funded."
+
+[[var]]
+name     = "SOLADA_SOLANA_PAYOUT_MODE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-payout-mode"
+doc      = "Override -payout-mode for the Solana edge only (custodial|escrow); empty uses SOLADA_PAYOUT_MODE."
+
+[[var]]
+name     = "SOLADA_SOLANA_RPC_URL"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-rpc-url"
+doc      = "Solana JSON-RPC endpoint; every read is at finalized commitment. Also read directly by the onchain devnet smoke tests (workstation/ci)."
+
+[[var]]
+name     = "SOLADA_SOLANA_SMOKE_ADDRESS"
+service  = "soladad"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "solada/solana devnet_smoke_test.go"
+doc      = "A funded devnet address the smoke test polls, so the check exercises a real balance instead of an empty fresh one."
+
+[[var]]
+name     = "SOLADA_SOLANA_STATE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-state"
+doc      = "Directory for Solana payout records, one file per withdrawal id; makes a rebroadcast the same transaction. Required with -chain-solana solana."
+
+[[var]]
+name     = "SOLADA_SOLANA_VAULT_ADDRESS"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -solana-vault-address"
+doc      = "The Solana vault's public address, watched by the liquidity monitor. Empty means no vault_onchain/por_margin for SOL."
+
+[[var]]
+name     = "SOLADA_SOLANA_VAULT_KEY"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = false
+consumer = "solada/cmd/soladad -solana-vault-key"
+doc      = "File holding the Solana vault keypair (solana-keygen JSON or base58) payouts are funded from. Required with -chain-solana solana."
+
+[[var]]
+name     = "SOLADA_STATE"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -state"
+doc      = "Path of the corridor's JSON state file, written by atomic rename."
+
+[[var]]
+name     = "SOLADA_SWAP_TTL"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -swap-ttl"
+doc      = "How long a quote holds a deposit address open."
+
+[[var]]
+name     = "SOLADA_SWEEP_DEPOSITS"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -sweep-deposits"
+doc      = "Recycle credited deposit addresses into the vault so a two-way corridor stops draining one vault. On by default (testnet). Needs the chain's vault address set."
+
+[[var]]
+name     = "SOLADA_TAGS"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -tags"
+doc      = "Comma separated extra tags on every pushed series; corridor:<market> is always present."
+
+[[var]]
+name     = "SOLADA_TENANT"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -tenant"
+doc      = "Escrow mode only: the Clobber tenant the cell signer scopes its fill confirmation to. Required in escrow mode."
+
+[[var]]
+name     = "SOLADA_TERMINAL_RETENTION"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -terminal-retention"
+doc      = "How long an ended swap (done, failed, expired) is kept before the retention sweep deletes its deposit key file and row. Must stay well above SOLADA_LATE_DEPOSIT_GRACE."
+
+[[var]]
+name     = "SOLADA_TRUSTED_CLIENT_IP_HEADER"
+service  = "soladad"
+tiers    = ["production", "preview"]
+required = false
+readable = true
+consumer = "solada/cmd/soladad -trusted-client-ip-header"
+doc      = "The one header the per-IP creation limit reads the client address from, set by the trusted front, never the client. \"-\" trusts no header."
+
+[[var]]
+name     = "CLOBBERD_BIN"
+service  = "workstation"
+tiers    = ["workstation"]
+required = false
+readable = true
+consumer = "ui/scripts/live-check.mjs"
+doc      = "Path to a built clobberd binary the UI kit's real-cell live-check gate spins up. Required only when running that gate by hand."
+
+[[var]]
+name     = "CLOBBERLOAD_KEYS"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "cmd/clobberload"
+doc      = "Concurrent API key count the load generator ramps across (see docs/measurements, the sandbox-1 load test campaign)."
+
+[[var]]
+name     = "CLOBBER_CRASH_DIR"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/crash_test.go (crashDirEnv)"
+doc      = "Working directory for the crash test's journal and snapshots; a temp dir when unset."
+
+[[var]]
+name     = "CLOBBER_FAIRNESS"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/fairness_test.go"
+doc      = "Set (any value) to run the fairness-under-flood measurement; behind make fairness, not the fast suite."
+
+[[var]]
+name     = "CLOBBER_FAIRNESS_E2E"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/fairness_e2e_test.go"
+doc      = "Set (any value) to run the end-to-end fairness measurement (a minute of load without running out of money)."
+
+[[var]]
+name     = "CLOBBER_FEED_N"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/feed_gate_test.go"
+doc      = "Random command count for the feed resync-convergence gate; default 20000."
+
+[[var]]
+name     = "CLOBBER_GENSTATS"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/genstats_test.go"
+doc      = "Path to write property-test generator statistics to; instrumentation is off when unset."
+
+[[var]]
+name     = "CLOBBER_ITCH"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/itch_replay_test.go"
+doc      = "Path to an ITCH input file to replay through TestItchReplay."
+
+[[var]]
+name     = "CLOBBER_ITCH_OUT"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/itch_replay_test.go"
+doc      = "Output path for the ITCH replay report."
+
+[[var]]
+name     = "CLOBBER_MEASURE"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/statemem_test.go"
+doc      = "Set (any value) to run the per-second state memory measurement."
+
+[[var]]
+name     = "CLOBBER_ORACLE_JAVA"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/oracle_test.go, difftest/integrity_test.go (oracleJavaEnv)"
+doc      = "Path to the Java 11 runtime the exchange-core differential oracle runs under (nightly.yml sets it from ${{ env.JAVA_HOME }}); the test skips itself when the jar or this runtime is missing."
+
+[[var]]
+name     = "CLOBBER_PERF"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/perf_test.go"
+doc      = "Set (any value) to run the perf report; also gated on testing.Short() being false."
+
+[[var]]
+name     = "CLOBBER_PERF_ONLY"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/perf_test.go"
+doc      = "Comma separated perf sections to re-run on their own, e.g. engine,recovery."
+
+[[var]]
+name     = "CLOBBER_SOAK"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "difftest/soak_test.go"
+doc      = "Command count for the soak test; default 200,000 when set to a non-numeric value, otherwise parsed as the count."
+
+[[var]]
+name     = "CLOBBER_TEST_S3_BUCKET"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "blob/s3_test.go"
+doc      = "S3 bucket for the live S3 round-trip test; the test skips itself when unset."
+
+[[var]]
+name     = "CLOBBER_TEST_S3_REGION"
+service  = "workstation"
+tiers    = ["ci", "workstation"]
+required = false
+readable = true
+consumer = "blob/s3_test.go"
+doc      = "AWS region paired with CLOBBER_TEST_S3_BUCKET."
+
+[[var]]
+name     = "TMPDIR"
+service  = "workstation"
+tiers    = ["workstation"]
+required = false
+readable = true
+consumer = "ui/scripts/live-check.mjs (OS convention)"
+doc      = "Standard OS temp directory override; the live-check script falls back to the platform default when unset."

@@ -1,0 +1,20 @@
+# Rust / Anchor build output
+target/
+**/target/
+.anchor/
+test-ledger/
+Cargo.lock
+
+# Anchor program keypairs and local wallets (never commit signing keys)
+programs/**/target/
+*-keypair.json
+.wallet/
+
+# Node / TypeScript
+node_modules/
+dist/
+yarn-error.log
+package-lock.json
+
+# Editor / OS
+.DS_Store

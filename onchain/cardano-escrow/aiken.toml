@@ -1,0 +1,18 @@
+name = "clobberhq/solada-cardano-escrow"
+version = "0.1.0"
+compiler = "v1.1.23"
+plutus = "v3"
+license = "Apache-2.0"
+description = "Solada v2 non-custodial settlement: the Cardano escrow validator"
+
+[repository]
+user = "clobberhq"
+project = "solada-cardano-escrow"
+platform = "github"
+
+[[dependencies]]
+name = "aiken-lang/stdlib"
+version = "v3.1.0"
+source = "github"
+
+[config]

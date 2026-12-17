@@ -1,0 +1,6 @@
+node_modules/
+dist/
+
+# built by scripts/bundle.mjs so demo/ is a deployable static root
+demo/clobber-ui.global.js
+demo/clobber-ui.css

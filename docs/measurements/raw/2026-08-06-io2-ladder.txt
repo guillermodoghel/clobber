@@ -1,0 +1,20 @@
+=== loadgen: flow=matching accounts=8 duration=20s url=http://127.0.0.1:8080 ===
+market mkt_y1NYUdqMHrDE (LOADGEN-1786039988), 8 accounts credited 100000000.00 USDC each
+
+conc           reqs      req/s     errs        p50        p90        p99       p999        max
+1             20112     1005.6        0      970µs     1.09ms      1.3ms     1.66ms     2.64ms
+8             82377     4118.5       15      1.9ms     2.15ms     2.92ms     3.75ms     6.38ms
+  errors: 422 x 15 (sample: {"error":{"code":"insufficient_balance","message":"selling 6 short would leave 6 of contract:mkt_y1NYUdqMHrDE reserved by resting orders unbacked; cancel those first, or place one order for the whole size","param":"qty","request_id":"req_9570728182af25f4bf"}}
+)
+32           227562    11376.9       94     2.62ms     3.88ms     5.51ms     6.75ms     8.43ms
+  errors: 422 x 94 (sample: {"error":{"code":"insufficient_balance","message":"selling 8 short would leave 7 of contract:mkt_y1NYUdqMHrDE reserved by resting orders unbacked; cancel those first, or place one order for the whole size","param":"qty","request_id":"req_3f318de113351ede3f"}}
+)
+64           304226    15209.6      164     3.86ms     6.16ms     8.77ms    11.23ms     14.6ms
+  errors: 422 x 164 (sample: {"error":{"code":"insufficient_balance","message":"selling 12 short would leave 10 of contract:mkt_y1NYUdqMHrDE reserved by resting orders unbacked; cancel those first, or place one order for the whole size","param":"qty","request_id":"req_4bac69ae126aab97c9"}}
+)
+128          354195    17706.0      110     6.71ms    10.89ms    15.19ms    18.86ms     30.2ms
+  errors: 422 x 110 (sample: {"error":{"code":"insufficient_balance","message":"selling 7 short would leave 16 of contract:mkt_y1NYUdqMHrDE reserved by resting orders unbacked; cancel those first, or place one order for the whole size","param":"qty","request_id":"req_b5f7bcecea7e9856b5"}}
+)
+
+box: <instance type>, <disk: gp3|io2|laptop-nvme>, <filesystem>, linux/arm64, 2 cores, go1.24.1, clobber unknown
+clobberd flags: <record -rate-limit and journal disk here>
