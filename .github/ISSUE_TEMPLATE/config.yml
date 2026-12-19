@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or help with your setup
+    url: https://discord.gg/sX4grAexKM
+    about: Ask the community on Discord.
+  - name: Security problem
+    url: https://github.com/guillermodoghel/clobber/security/advisories/new
+    about: Report it privately.
+  - name: Clobber Cloud
+    url: https://clobberhq.com/#contact
+    about: Want us to run it for you? Contact us.

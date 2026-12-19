@@ -1,7 +1,7 @@
 # Clobber API contract (snapshot)
 
 Source: https://docs.clobberhq.com/ (repo source: site/docs/index.html)
-Generated: 2026-09-14 by `make snapshot-contract`
+Generated: 2026-12-19 by `make snapshot-contract`
 Method: the deployed single page docs, rendered to markdown verbatim, no editorial changes.
 
 This file is THE CONTRACT, as stated in CLAUDE.md. It describes the finished product; the
@@ -21,18 +21,18 @@ The rule applies to our own text.
 
 # The order book API.
 
-Clobber is a hosted central limit order book. You create markets over HTTP, send orders that match in microseconds, and stream every book delta and fill over WebSocket. This reference covers the whole surface: markets, accounts, orders, the realtime feed and settlement.
+Clobber is an open source central limit order book that you run yourself. You create markets over HTTP, send orders that match in microseconds, and stream every book delta and fill over WebSocket. This reference covers the whole surface: markets, accounts, orders, the realtime feed and settlement.
 
-The API is REST over HTTPS. All requests and responses are JSON, all timestamps are RFC 3339 in UTC, and every monetary value is a **decimal string** rather than a float (`"0.61"`, never `0.61`), so nothing is lost to binary rounding on the way in or out.
+The API is REST over HTTP, with TLS terminated in front of it in production. All requests and responses are JSON, all timestamps are RFC 3339 in UTC, and every monetary value is a **decimal string** rather than a float (`"0.61"`, never `0.61`), so nothing is lost to binary rounding on the way in or out.
 
 ### Base URLs
 
 | Environment | REST | WebSocket |
 | --- | --- | --- |
-| Sandbox | https://api-sandbox.clobberhq.com/v1 | wss://feed-sandbox.clobberhq.com |
-| Production | https://api.clobberhq.com/v1 | wss://feed.clobberhq.com |
+| Self-hosted | http://localhost:8080/v1 | ws://localhost:8081 |
+| Clobber Cloud | given with your environment | given with your environment |
 
-The two environments are fully isolated: separate keys, markets, accounts and ledgers. Sandbox is free forever, runs the identical matching engine, and is the right place to build against. Nothing you do there can touch production balances.
+Self-hosted is the default, and the addresses above are the ones the Compose file in [the repository](https://github.com/guillermodoghel/clobber) starts on your machine. Clobber Cloud is the same engine and the same API, operated by us: [contact us](https://clobberhq.com/#contact) if you want it.
 
 ### Versioning
 
@@ -40,16 +40,16 @@ The version is in the path (`/v1`). Additive changes (new fields, new endpoints,
 
 ## Quickstart
 
-From zero to a matched trade in six calls. Grab a sandbox key, then paste these in order.
+From zero to a matched trade in six calls. [Start Clobber on your machine](https://clobberhq.com/#run), export its admin key as `CLOBBER_KEY`, then paste these in order.
 
 #### 1. Configure your settlement currency
 
-Sandbox and production environments start with no [currencies](#currencies): you define your own, real or play-money. Here USDC gets 2 decimals to keep the figures below readable; the scale is yours per environment. Staging environments skip this step, they come with USDC preconfigured at 6 decimals, matching on-chain USDC.
+An environment starts with no [currencies](#currencies): you define your own, real or play-money. Here USDC gets 2 decimals to keep the figures below readable; the scale is yours per environment. Staging environments skip this step, they come with USDC preconfigured at 6 decimals, matching on-chain USDC.
 
 *curl*
 
 ```bash
-curl -X POST https://api-sandbox.clobberhq.com/v1/currencies \
+curl -X POST http://localhost:8080/v1/currencies \
   -H "Authorization: Bearer $CLOBBER_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "code": "USDC", "scale": 2 }'
@@ -60,7 +60,7 @@ curl -X POST https://api-sandbox.clobberhq.com/v1/currencies \
 *curl*
 
 ```bash
-curl -X POST https://api-sandbox.clobberhq.com/v1/markets \
+curl -X POST http://localhost:8080/v1/markets \
   -H "Authorization: Bearer $CLOBBER_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -73,28 +73,28 @@ curl -X POST https://api-sandbox.clobberhq.com/v1/markets \
 
 #### 3. Create two accounts and fund them
 
-Orders are always placed by an account, never by the API key itself. In sandbox you can credit balances directly; in production, balances move through your own funding flow.
+Orders are always placed by an account, never by the API key itself. Crediting an account is an API call, so when real money is involved it belongs behind your own funding flow.
 
 Fund both sides. The seller in step 4 does not hold any contracts yet, so that sale opens a short position, and a short is fully collateralised: it posts `(1.00 - price) x qty`, here 97.50. Binary markets never let either side owe more than it has put up.
 
 *curl*
 
 ```bash
-curl -X POST https://api-sandbox.clobberhq.com/v1/accounts \
+curl -X POST http://localhost:8080/v1/accounts \
   -H "Authorization: Bearer $CLOBBER_KEY" \
   -d '{ "reference": "user_alice" }'
 # => { "id": "acc_2fRk...", "reference": "user_alice" }
 
-curl -X POST https://api-sandbox.clobberhq.com/v1/accounts/acc_2fRk.../credits \
+curl -X POST http://localhost:8080/v1/accounts/acc_2fRk.../credits \
   -H "Authorization: Bearer $CLOBBER_KEY" \
   -d '{ "currency": "USDC", "amount": "1000.00" }'
 
-curl -X POST https://api-sandbox.clobberhq.com/v1/accounts \
+curl -X POST http://localhost:8080/v1/accounts \
   -H "Authorization: Bearer $CLOBBER_KEY" \
   -d '{ "reference": "user_bob" }'
 # => { "id": "acc_9dPz...", "reference": "user_bob" }
 
-curl -X POST https://api-sandbox.clobberhq.com/v1/accounts/acc_9dPz.../credits \
+curl -X POST http://localhost:8080/v1/accounts/acc_9dPz.../credits \
   -H "Authorization: Bearer $CLOBBER_KEY" \
   -d '{ "currency": "USDC", "amount": "1000.00" }'
 ```
@@ -104,7 +104,7 @@ curl -X POST https://api-sandbox.clobberhq.com/v1/accounts/acc_9dPz.../credits \
 *curl*
 
 ```bash
-curl -X POST https://api-sandbox.clobberhq.com/v1/orders \
+curl -X POST http://localhost:8080/v1/orders \
   -H "Authorization: Bearer $CLOBBER_KEY" \
   -H "Clobber-Account: acc_2fRk..." \
   -H "Idempotency-Key: 7f3c1a90-bid-1" \
@@ -122,7 +122,7 @@ curl -X POST https://api-sandbox.clobberhq.com/v1/orders \
 *curl*
 
 ```bash
-curl -X POST https://api-sandbox.clobberhq.com/v1/orders \
+curl -X POST http://localhost:8080/v1/orders \
   -H "Authorization: Bearer $CLOBBER_KEY" \
   -H "Clobber-Account: acc_9dPz..." \
   -d '{
@@ -141,7 +141,7 @@ curl -X POST https://api-sandbox.clobberhq.com/v1/orders \
 *curl*
 
 ```bash
-curl -X POST https://api-sandbox.clobberhq.com/v1/markets/WILL-IT-RAIN-BA/resolve \
+curl -X POST http://localhost:8080/v1/markets/WILL-IT-RAIN-BA/resolve \
   -H "Authorization: Bearer $CLOBBER_KEY" \
   -d '{ "outcome": "yes" }'
 ```
@@ -418,7 +418,7 @@ The full double-entry history for an account: credits, holds, fills, fees and se
 
 ### Currencies
 
-A currency is a code plus a `scale`: the number of decimal places, so minor units per whole unit are `10^scale`. Sandbox and production environments start with no currencies configured: define your own, real or play-money, before referencing them as a market's `settlement_currency` or in a credit. Staging environments come with `USDC` preconfigured at scale 6, matching on-chain USDC, so there is always a ready-made environment to point an integration at.
+A currency is a code plus a `scale`: the number of decimal places, so minor units per whole unit are `10^scale`. An environment starts with no currencies configured: define your own, real or play-money, before referencing them as a market's `settlement_currency` or in a credit. Staging environments come with `USDC` preconfigured at scale 6, matching on-chain USDC, so there is always a ready-made environment to point an integration at.
 
 ### `GET /v1/currencies`
 
@@ -447,7 +447,7 @@ There is no delete: a currency that appears in ledger history is part of the aud
 
 ## Orders
 
-The hot path. Matching itself takes microseconds. The ack you get back is durable, meaning the order is journaled before we answer. Every plan sells that durability and an uptime SLA rather than a latency number: the single digit millisecond p99 we publish (1.43 ms at 500 orders per second) is measured on io2 storage, which Pro offers on request, and the tail on the local NVMe that Pro runs by default is published once it is measured through the gateway, not before. Every order is idempotent if you give it a key.
+The hot path. Matching itself takes microseconds. The ack you get back is durable, meaning the order is journaled before we answer. How long that takes is set by your disk: the p99 we publish (1.43 ms at 500 orders per second) was measured on io2 storage. Every order is idempotent if you give it a key.
 
 ### `POST /v1/orders`
 
@@ -685,7 +685,7 @@ A `void` outcome refunds instead of paying out: each account gets back exactly w
 
 One connection, many subscriptions. Book deltas, the public tape, and your own private order and balance events, all sequenced.
 
-### `WS wss://feed.clobberhq.com`
+### `WS ws://localhost:8081`
 
 #### 1. Connect and identify your environment
 
@@ -1033,12 +1033,12 @@ List endpoints take `limit` (default 50, max 200) and return `next_cursor` when 
 *curl*
 
 ```bash
-curl "https://api.clobberhq.com/v1/fills?market=WILL-IT-RAIN-BA&limit=100" \
+curl "http://localhost:8080/v1/fills?market=WILL-IT-RAIN-BA&limit=100" \
   -H "Authorization: Bearer $CLOBBER_KEY" \
   -H "Clobber-Account: acc_2fRk8Wq4vNc6"
 
 # then, for the next page:
-curl "https://api.clobberhq.com/v1/fills?cursor=cur_MTQ4MjEx&limit=100" ...
+curl "http://localhost:8080/v1/fills?cursor=cur_MTQ4MjEx&limit=100" ...
 ```
 
 ## Errors
@@ -1103,7 +1103,7 @@ Every response carries a `request_id`, in the body on errors and in the `Clobber
 
 ## Rate limits
 
-Token-bucket, with the order path deliberately given the most room. The ceiling is your environment, the unit a plan is sold for: minting a second API key does not raise it. A single key is still metered on its own, too, so one runaway integration stays contained without capping the rest of your traffic. Plans meter two different things: the cap counts requests, the invoice counts trades. A quote or a cancel never costs money; a trade never costs a request. A third bucket, per account, exists in the same mechanism for tenants that want fairness between their own end users underneath the environment ceiling; it ships off by default.
+Token-bucket, with the order path deliberately given the most room. Self-hosted, you set the ceilings with the `-rate-limit` flags of `clobberd`. The table below is for Clobber Cloud plans. The ceiling is your environment: minting a second API key does not raise it. A single key is still metered on its own, too, so one runaway integration stays contained without capping the rest of your traffic. Plans meter two different things: the cap counts requests, the invoice counts trades. A quote or a cancel never costs money; a trade never costs a request. A third bucket, per account, exists in the same mechanism for tenants that want fairness between their own end users underneath the environment ceiling; it ships off by default.
 
 | Plan | Orders /sec | Other REST /sec | WS connections |
 | --- | --- | --- | --- |
@@ -1191,4 +1191,4 @@ Additive changes ship continuously and are listed here. Breaking changes get a n
 
 ### Still have questions?
 
-The fastest route to a human is the contact form on the [main site](https://clobberhq.com/#contact): tell us what you are building and we will get back to you. Pro and Enterprise customers get a shared Slack channel with the founder.
+For Clobber Cloud, use the contact form on the [main site](https://clobberhq.com/#contact): tell us what you are launching and we will get back to you. For a self-hosted setup, ask on [Discord](https://discord.gg/sX4grAexKM) or open an [issue on GitHub](https://github.com/guillermodoghel/clobber/issues).

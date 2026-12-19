@@ -1,13 +1,30 @@
 # Clobber
 
-A multi-tenant central limit order book in Go: a deterministic matching engine with a double-entry
-ledger inside it, a durable journal, a REST API and a WebSocket feed.
+**Launch your own market.** Clobber is an open source order book you run yourself: matching engine,
+ledger, REST API and live feed, in Go.
 
-You bring a market (a prediction market, a pair, a scalar). Clobber keeps the book, matches the
-orders, holds the balances and can replay all of it from its log.
+[![ci](https://github.com/guillermodoghel/clobber/actions/workflows/ci.yml/badge.svg)](https://github.com/guillermodoghel/clobber/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-- **Deterministic.** The engine is a pure, single-threaded state machine with no IO, clock reads,
-  randomness or floats. Replaying the same log gives byte-identical state and events.
+[Website](https://clobberhq.com) · [API reference](https://docs.clobberhq.com) ·
+[Discord](https://discord.gg/sX4grAexKM) · [Contributing](CONTRIBUTING.md) ·
+[Clobber Cloud](#clobber-cloud)
+
+## What you can launch
+
+| Market | Kind | Examples |
+| --- | --- | --- |
+| Prediction market | `binary` | Will it rain tomorrow? Pays 1.00 if yes, 0 if no. |
+| Market on a number | `scalar` | A temperature, a vote share, a date. Pays in proportion inside a range. |
+| Exchange | `pair` | Tokens, game items, GPU hours, tickets: anything quoted in something else. |
+
+You bring the users, the money flow, the interface and the rules of your market. Clobber keeps the
+book, matches the orders, holds the balances and settles the outcome.
+
+## Why this one
+
+- **You can replay everything.** The engine is a pure, single-threaded state machine with no IO,
+  clock reads, randomness or floats. Replaying the same log gives byte-identical state and events.
 - **The ledger is in the engine.** Integer-only, double-entry, with value conservation checked by
   the test suite after every command.
 - **Durable before acknowledged.** Every command is journaled and fsynced before the client gets an
@@ -15,10 +32,10 @@ orders, holds the balances and can replay all of it from its log.
 - **Checked against other engines.** Random command streams are compared with a second, naive
   engine in this repo and with [exchange-core](https://github.com/exchange-core/exchange-core).
 
-Markets can be `binary`, `scalar` or `pair`. Orders can be limit or market, with GTC, IOC, FOK and
-day time in force, post-only, reduce-only, batches and idempotency keys.
+Orders can be limit or market, with GTC, IOC, FOK and day time in force, post-only, reduce-only,
+batches and idempotency keys.
 
-## Run it with Docker
+## Run it yourself
 
 You need Docker with Compose v2, plus `curl` and [`jq`](https://jqlang.org) for the examples.
 
@@ -56,7 +73,7 @@ curl -sS http://localhost:9090/admin/v1/tenants/env_local/keys \
   -H "Authorization: Bearer local-admin-token" -d '{"role":"admin"}' | jq -r .key.secret
 ```
 
-### Make a trade
+### Launch your first market
 
 ```bash
 api() { curl -sS "http://localhost:8080/v1$1" -H "Authorization: Bearer $CLOBBER_KEY" -H "Content-Type: application/json" "${@:2}"; }
@@ -96,6 +113,25 @@ api /markets/YOUR-MARKET/book
 docker compose --profile sim down      # keeps your data
 docker compose --profile sim down -v   # deletes the journal and the database
 ```
+
+## Going to production
+
+Self-hosting is the default way to use Clobber, and the operations are yours. Before real users
+arrive:
+
+- Replace every default credential in `compose.yaml` and keep the admin API off the public network.
+- Terminate TLS in front of the REST API and the feed.
+- Back up the journal: it is the source of truth, and it can ship to S3.
+- Scrape `/metrics` on the admin port.
+
+[docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) lists the environment variables and
+`go run ./cmd/clobberd -help` the flags.
+
+## Clobber Cloud
+
+Would you rather not run it? Clobber Cloud is the same engine and the same API, operated by us. It
+is optional, and nothing in this repository depends on it.
+**[Contact us](https://clobberhq.com/#contact)** and tell us what you are launching.
 
 ## Run it from source
 
@@ -198,11 +234,14 @@ Tests that need Postgres skip themselves unless `CLOBBER_TEST_PG` is set, for ex
 `postgres://postgres:postgres@localhost:5432/postgres`. Comparing with exchange-core needs Java 11
 and Maven: `make oracle-build difftest-oracle`.
 
-## Contributing
+## Community
 
-Issues and pull requests are welcome. Run `make check` before you open one. A change to the engine
-has to stay deterministic and needs a test. Please report security problems privately through the
-repository's Security tab, not in a public issue.
+- **Questions, ideas, or a market you launched:** [Discord](https://discord.gg/sX4grAexKM).
+- **Bugs and feature requests:** [issues](https://github.com/guillermodoghel/clobber/issues).
+- **Changes:** read [CONTRIBUTING.md](CONTRIBUTING.md), run `make check`, open a pull request.
+- **Security problems:** [report them privately](SECURITY.md), not in a public issue.
+
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
