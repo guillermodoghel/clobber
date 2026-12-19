@@ -20,7 +20,7 @@ integrity hash, which is what a production page should use:
 <script>
   ClobberUI.mountMarket({
     target: "#market",
-    url: "wss://feed-sandbox.clobberhq.com",
+    url: "ws://localhost:8081",
     credential: { publishableKey: "pk_live_..." },
     market: "WILL-IT-RAIN-BA",
   });
@@ -47,7 +47,7 @@ import "@clobber/ui/clobber-ui.css";
 
 export default function Market() {
   const feed = useMarketFeed({
-    url: "wss://feed-sandbox.clobberhq.com",
+    url: "ws://localhost:8081",
     credential: { publishableKey: process.env.NEXT_PUBLIC_CLOBBER_PK! },
     market: "WILL-IT-RAIN-BA",
   });

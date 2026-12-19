@@ -31,7 +31,7 @@
       <a href="https://docs.clobberhq.com/#markets">API reference</a>
       <a href="https://docs.clobberhq.com/#websocket">WebSocket</a>
       <a href="/ui/" class="here">UI components</a>
-      <a href="https://dashboard.clobberhq.com/" class="btn primary">Enter the sandbox</a>
+      <a href="https://github.com/guillermodoghel/clobber" class="btn primary">GitHub</a>
     </div>
     <button class="menubtn" id="menubtn" aria-expanded="false" aria-controls="sidebar">menu</button>
   </div>
@@ -108,7 +108,7 @@
 <span class="c-k">import</span> <span class="c-s">"@clobber/ui/clobber-ui.css"</span>;
 
 <span class="c-k">const</span> feed = useMarketFeed({
-  url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+  url: <span class="c-s">"ws://localhost:8081"</span>,
   credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
   market: <span class="c-s">"WILL-IT-RAIN-BA"</span>,
 });
@@ -124,7 +124,7 @@
 <span class="c-k">&lt;script&gt;</span>
   ClobberUI.mountMarket({
     target: <span class="c-s">"#market"</span>,
-    url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+    url: <span class="c-s">"ws://localhost:8081"</span>,
     credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
     market: <span class="c-s">"WILL-IT-RAIN-BA"</span>,
   });
@@ -146,8 +146,7 @@
   </div>
 
   <p><code>@clobber/ui</code> is on npm, Apache 2.0. What it needs from you is a publishable key,
-  which <a class="ln" href="https://dashboard.clobberhq.com/">the sandbox</a> hands out with your
-  environment.</p>
+  which the admin API of <a class="ln" href="https://clobberhq.com/#run">your own Clobber</a> mints.</p>
 
   <p>The package root is the React entry, so importing it needs React.
   <code>@clobber/ui/vanilla</code> is the mount functions and <code>@clobber/ui/core</code> is the
@@ -199,7 +198,7 @@
     </div>
 <pre data-lang="vanilla" hidden>ClobberUI.mountMarket({
   target: <span class="c-s">"#market"</span>,
-  url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+  url: <span class="c-s">"ws://localhost:8081"</span>,
   credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
   market: { symbol: <span class="c-s">"SOL-USDC"</span>, kind: <span class="c-s">"pair"</span>, tickSize: <span class="c-s">"0.01"</span>, settlementCurrency: <span class="c-s">"USDC"</span> },
   interval: <span class="c-s">"1m"</span>,
@@ -215,7 +214,7 @@
 
 <span class="c-k">export default function</span> Market() {
   <span class="c-k">const</span> feed = useMarketFeed({
-    url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+    url: <span class="c-s">"ws://localhost:8081"</span>,
     credential: { publishableKey: process.env.NEXT_PUBLIC_CLOBBER_PK },
     market: <span class="c-s">"SOL-USDC"</span>,
     interval: <span class="c-s">"1m"</span>,
@@ -441,7 +440,7 @@ summary.update({ ticker, event, reference: <span class="c-s">"0.58"</span> });</
     </div>
 <pre data-lang="vanilla" hidden><span class="c-k">const</span> strip = ClobberUI.mountVenueTicker({
   target: <span class="c-s">"#ticker"</span>,
-  url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+  url: <span class="c-s">"ws://localhost:8081"</span>,
   credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
   references: { <span class="c-s">"SOL-USDC"</span>: <span class="c-s">"141.20"</span> },   <span class="c-c">// optional 24h opens</span>
   speed: <span class="c-n">60</span>,                              <span class="c-c">// pixels per second</span>
@@ -450,7 +449,7 @@ summary.update({ ticker, event, reference: <span class="c-s">"0.58"</span> });</
 <pre data-lang="react"><span class="c-k">import</span> { useVenueFeed, TickerBanner } <span class="c-k">from</span> <span class="c-s">"@clobber/ui"</span>;
 
 <span class="c-k">const</span> { markets } = useVenueFeed({
-  url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+  url: <span class="c-s">"ws://localhost:8081"</span>,
   credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
   references: { <span class="c-s">"SOL-USDC"</span>: <span class="c-s">"141.20"</span> },
 });
@@ -760,7 +759,7 @@ useEffect(() =&gt; {
   <span class="c-k">if</span> (feed.trades[<span class="c-n">0</span>]) notify(feed.trades[<span class="c-n">0</span>]);
 }, [feed.trades]);</pre>
 <pre data-lang="vanilla" hidden><span class="c-k">const</span> feed = <span class="c-k">new</span> ClobberUI.FeedClient({
-  url: <span class="c-s">"wss://feed-sandbox.clobberhq.com"</span>,
+  url: <span class="c-s">"ws://localhost:8081"</span>,
   credential: { publishableKey: <span class="c-s">"pk_live_..."</span> },
   channels: [<span class="c-s">"book"</span>, <span class="c-s">"trades"</span>, <span class="c-s">"ticker"</span>],
   markets: [<span class="c-s">"SOL-USDC"</span>],
@@ -856,7 +855,7 @@ page.on(<span class="c-s">"trade"</span>, (trade) =&gt; tally(trade));</pre>
 
 <footer>
   <span>Clobber</span>
-  <span><a href="https://docs.clobberhq.com/">API reference</a> &middot; <a href="https://clobberhq.com/">clobberhq.com</a> &middot; <a href="https://dashboard.clobberhq.com/">Sandbox</a></span>
+  <span><a href="https://docs.clobberhq.com/">API reference</a> &middot; <a href="https://clobberhq.com/">clobberhq.com</a> &middot; <a href="https://github.com/guillermodoghel/clobber">GitHub</a></span>
 </footer>
 
 <script type="module" src="./app.js"></script>
