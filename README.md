@@ -211,8 +211,7 @@ cell journaled 2,434 commands a second on AWS gp3 and 22,351 on local NVMe.
 
 ## Documentation
 
-- [API reference](docs/api-contract.md). Its examples use hosted `clobberhq.com` addresses; replace
-  them with your local ones.
+- [API reference](docs/api-contract.md): the examples use the local addresses from `compose.yaml`.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Journal lifecycle](docs/journal-lifecycle.md) (in Spanish)
 - [Ingress and idempotency](docs/ingress-and-idempotency.md) (in Spanish)
