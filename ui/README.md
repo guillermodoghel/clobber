@@ -8,6 +8,11 @@ book maintenance, gap detection on the `prev` chain, the documented resync) is i
 in a framework-free core that speaks exactly the published feed protocol, and every component in
 the package draws through the same widgets.
 
+![The order book, depth chart and trade tape updating live](https://raw.githubusercontent.com/guillermodoghel/clobber/main/docs/images/order-book.gif)
+
+For a complete app around these components, backend included, see
+[the prediction market example](https://github.com/guillermodoghel/clobber/tree/main/examples/prediction-market).
+
 ## Three ways in
 
 A page with no build step. The gallery hands out the same two tags with the version pinned and an
@@ -193,7 +198,7 @@ person in the channel.
 
 ## The gallery
 
-`demo/` is the component gallery and the documentation page: every component live, in all five
+`demo/` is the component gallery and the documentation page: every component live, in all four
 skins, with the code beside it, plus the order channels, whose surfaces are the page's own markup
 and whose orders cross the simulated book like any other. It runs on a simulated venue that speaks the real wire protocol
 into the real client, so the buttons that force a sequence gap or drop the connection exercise the
@@ -204,19 +209,14 @@ npm run demo        # builds, then serves http://localhost:5173/demo/ and /demo/
 ```
 
 The gallery's install snippet pins a version and carries subresource integrity hashes, so it is
-generated rather than typed: `make cdn-snippet` (from the repo root) reads what the CDN actually
-serves for the latest published version, verifies unpkg and jsDelivr return the same bytes, and
-writes the snippet. **Run it after every publish**; `ci-ui.yml` fails when the page names an older
-version than the registry does.
+generated rather than typed: after a publish, `node scripts/cdn-snippet.mjs` reads what the CDN
+serves for the latest version, verifies unpkg and jsDelivr return the same bytes, and writes the
+snippet.
 
 Every example in it carries both languages, a vanilla tab and a react tab, and the choice is one
 choice for the whole page (`?lang=react` links straight to it).
 
-`demo/` is the source of the published gallery, which is a section of the reference at
-docs.clobberhq.com/ui/ rather than a site of its own. `make gallery` (from the repo root) builds
-the package and copies the page plus the bundle into `site/docs/ui/`, whose content is committed;
-pushing to main deploys it with the rest of the site. Editing `site/docs/ui/` by hand is always
-wrong: the next render discards it.
+The published copy is at [docs.clobberhq.com/ui/](https://docs.clobberhq.com/ui/).
 
 ## Development
 
@@ -237,4 +237,4 @@ rather than the artifact. `npm publish` runs it, and a published version is fore
 
 `scripts/live-check.mjs` boots a real clobberd, drives the package's own client with a `pk_`, kills
 and restarts the cell underneath it, trades while the client is down, and proves the resynced book
-equals the REST book byte for byte. It runs in nightly, since it needs the Go toolchain.
+equals the REST book byte for byte. It needs the Go toolchain.

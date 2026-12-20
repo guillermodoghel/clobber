@@ -11,6 +11,7 @@
  * happy-dom has none. Its contract is checked by scripts/live-check.mjs against a real cell.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CSS as STYLESHEET } from "../src/styles/css.js";
 import type { BookState, Trade } from "../src/core/feed.js";
 import { mountOrderBook } from "../src/vanilla/orderbook.js";
 import { mountTradeTape } from "../src/vanilla/tape.js";
@@ -241,5 +242,14 @@ describe("lifecycle", () => {
     const w = mountDepthChart({ target: host });
     expect(() => w.update(book([["0.60", "10"]], [["0.62", "8"]]))).not.toThrow();
     w.destroy();
+  });
+});
+
+// happy-dom has no layout, so this pins the rules rather than the pixels. In flow, the canvas and
+// the box it is fitted to grow each other without end on a host that sets no height (0.2.1 did).
+describe("canvas boxes", () => {
+  it("keeps the depth canvas and the chart out of flow", () => {
+    expect(STYLESHEET).toMatch(/\.clb-canvas-wrap canvas \{[^}]*position: absolute/);
+    expect(STYLESHEET).toMatch(/\.clb-chart-body > \.tv-lightweight-charts \{[^}]*position: absolute/);
   });
 });

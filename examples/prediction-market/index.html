@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediction market on Clobber</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@clobber/ui@0.2.1/dist/clobber-ui.css"
+      integrity="sha384-04rmGqePxavdA8+JD63ZNq2bMYTneQtU5zVvLi/4vGSAcUQfe5eDG8aENPTeOrCT" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/@clobber/ui@0.2.1/dist/clobber-ui.global.js"
+        integrity="sha384-R3g/xgZQEfxoOx2fNErUWoCDXaV8Q3BFSR4/Xdu0ekBwWnSZRVAZ9eEWj7/V+C4g" crossorigin="anonymous"></script>
+<style>
+  body { margin: 0; background: #0b0e11; color: #e6e8ea; font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 20px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: end; margin-bottom: 20px; }
+  h1 { flex: 1 1 300px; margin: 0; font-size: 26px; line-height: 1.2; }
+  dl { display: flex; gap: 28px; margin: 0; }
+  dt { color: #8b949e; font-size: 13px; }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  footer { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 20px; color: #8b949e; }
+  button.outcome { padding: 6px 14px; border: 1px solid #3a424c; border-radius: 6px; background: none; color: #e6e8ea; font: inherit; cursor: pointer; }
+  button.outcome:disabled { opacity: .5; cursor: default; }
+
+  /* Room for eight levels a side, so the page holds still while makers requote. */
+  .clb-market [data-clobber="order-book"] { min-height: 376px; }
+
+  /* @clobber/ui 0.2.1 lets the chart and the depth canvas stretch the page. Fixed in the source
+     in ui/; delete these three rules when you move to a newer version. */
+  .clb-canvas-wrap { flex-basis: 160px !important; }
+  .clb-canvas-wrap canvas, .clb-chart-body > .tv-lightweight-charts { position: absolute; inset: 0; }
+  .clb-chart-body { flex-basis: 280px !important; }
+</style>
+<main>
+  <header>
+    <h1 id="question"></h1>
+    <dl>
+      <div><dt>Available</dt><dd id="available">-</dd></div>
+      <div><dt>In orders</dt><dd id="held">-</dd></div>
+      <div><dt>Your position</dt><dd id="position">-</dd></div>
+    </dl>
+  </header>
+  <div id="market"></div>
+  <footer>
+    <span id="status">Operator: settle the market</span>
+    <button class="outcome" value="yes">It rained</button>
+    <button class="outcome" value="no">It stayed dry</button>
+  </footer>
+</main>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+
+  async function call(path, body) {
+    const res = await fetch(path, body && {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    return data;
+  }
+
+  async function refresh() {
+    const { balance, position, status } = await call("/api/me");
+    $("available").textContent = `${balance.available} USDC`;
+    $("held").textContent = `${balance.held} USDC`;
+    const qty = position?.qty ?? "0";
+    $("position").textContent = qty.startsWith("-") ? `${qty.slice(1)} no` : qty === "0" ? "none" : `${qty} yes`;
+    if (status === "settled") {
+      $("status").textContent = "Settled. Every position has been paid.";
+      for (const b of document.querySelectorAll(".outcome")) b.disabled = true;
+    }
+  }
+
+  const { question, feed, market } = await call("/api/config");
+  $("question").textContent = question;
+
+  // One call draws the summary, chart, ticket, book, depth and tape over a single connection.
+  ClobberUI.mountMarket({
+    target: "#market",
+    skin: "terminal",
+    url: feed,
+    credential: { getToken: async () => (await call("/api/feed-token")).feed_token },
+    market: {
+      symbol: market.symbol,
+      kind: market.kind,
+      tickSize: market.tick_size,
+      lotSize: market.lot_size,
+      settlementCurrency: market.settlement_currency,
+    },
+    depth: 8,
+    tapeRows: 10,
+    history: async (interval) => (await call(`/api/candles?interval=${interval}`)).candles,
+    submit: async (order) => {
+      try {
+        const placed = await call("/api/orders", order);
+        refresh();
+        // A market, ioc or fok order never rests: what could not trade right away is dropped.
+        if (placed.status === "expired") {
+          const { filled_qty, qty } = placed;
+          return { ok: false, error: filled_qty === "0" ? "Nothing to trade against." : `Filled ${filled_qty} of ${qty}.` };
+        }
+        return { ok: true, orderId: placed.id };
+      } catch (err) {
+        return { ok: false, error: err.message };
+      }
+    },
+  });
+
+  for (const button of document.querySelectorAll(".outcome")) {
+    button.addEventListener("click", async () => {
+      try {
+        await call("/api/resolve", { outcome: button.value });
+        await refresh();
+      } catch (err) {
+        $("status").textContent = err.message;
+      }
+    });
+  }
+
+  await refresh();
+  setInterval(() => refresh().catch(() => {}), 2000);
+</script>
+</html>

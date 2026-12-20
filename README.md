@@ -10,6 +10,13 @@ ledger, REST API and live feed, in Go.
 [Discord](https://discord.gg/sX4grAexKM) · [Contributing](CONTRIBUTING.md) ·
 [Clobber Cloud](#clobber-cloud)
 
+![An order book, its depth chart and the trade tape updating live](docs/images/order-book.gif)
+
+<sub>A local Clobber with bots trading, drawn with [`@clobber/ui`](ui/README.md).</sub>
+
+**New here?** [Build a prediction market from zero](examples/prediction-market/README.md): two files,
+about ten minutes.
+
 ## What you can launch
 
 | Market | Kind | Examples |
@@ -97,6 +104,9 @@ api /markets/WILL-IT-RAIN/resolve -d '{"outcome":"yes"}'
 api /accounts/$ALICE/balances
 ```
 
+That is the whole cycle. For the same market with a web page on top, follow
+[the example](examples/prediction-market/README.md).
+
 ### Add some traffic
 
 `clobbersim` runs market makers and takers on every open market. Create a market first (the one
@@ -113,6 +123,35 @@ api /markets/YOUR-MARKET/book
 docker compose --profile sim down      # keeps your data
 docker compose --profile sim down -v   # deletes the journal and the database
 ```
+
+## Put it on a page
+
+[`@clobber/ui`](ui/README.md) is the order book, depth chart, candles, trade tape and order ticket as
+components. It works from a script tag, as ES modules or as React components, and handles snapshots,
+deltas and reconnection for you.
+
+[![The example app: price chart, order ticket, order book, depth and trades](docs/images/example-app.png)](examples/prediction-market/README.md)
+
+```bash
+npm install @clobber/ui
+```
+
+```js
+import { mountMarket } from "@clobber/ui/vanilla";
+import "@clobber/ui/clobber-ui.css";
+
+mountMarket({
+  target: "#market",
+  url: "ws://localhost:8081",
+  market: "WILL-IT-RAIN",
+  // Your backend mints this with POST /v1/feed_tokens. The API key never reaches the browser.
+  credential: { getToken: () => fetch("/api/feed-token").then((r) => r.json()).then((t) => t.feed_token) },
+  skin: "terminal", // or dashboard, neon, contrast
+});
+```
+
+[See every component live](https://docs.clobberhq.com/ui/), or run the gallery from this repo with
+`cd ui && npm ci && npm run demo`.
 
 ## Going to production
 
@@ -206,6 +245,7 @@ cell journaled 2,434 commands a second on AWS gp3 and 22,351 on local NVMe.
 | `cmd/` | `clobberd` (the server), `clobber-router`, `clobbersim` (bots), load and log tools |
 | `difftest/` | property, crash, differential and reconciliation tests |
 | `dashboard/` | the web dashboard |
+| `examples/` | [a prediction market from zero](examples/prediction-market/README.md), server and page |
 | `ui/` | [`@clobber/ui`](ui/README.md), embeddable order book, chart and tape components |
 | `solada/`, `onchain/` | a testnet-only SOL/ADA swap demo and its escrow contracts |
 
