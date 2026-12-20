@@ -72,7 +72,7 @@ const snippet = [
   k("<script>"),
   "  ClobberUI.mountMarket({",
   `    target: ${v('"#market"')},`,
-  `    url: ${v('"wss://feed-sandbox.clobberhq.com"')},`,
+  `    url: ${v('"ws://localhost:8081"')},`,
   `    credential: { publishableKey: ${v('"pk_live_..."')} },`,
   `    market: ${v('"WILL-IT-RAIN-BA"')},`,
   "  });",
