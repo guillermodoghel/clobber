@@ -3,10 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prediction market on Clobber</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@clobber/ui@0.2.1/dist/clobber-ui.css"
-      integrity="sha384-04rmGqePxavdA8+JD63ZNq2bMYTneQtU5zVvLi/4vGSAcUQfe5eDG8aENPTeOrCT" crossorigin="anonymous">
-<script src="https://cdn.jsdelivr.net/npm/@clobber/ui@0.2.1/dist/clobber-ui.global.js"
-        integrity="sha384-R3g/xgZQEfxoOx2fNErUWoCDXaV8Q3BFSR4/Xdu0ekBwWnSZRVAZ9eEWj7/V+C4g" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@clobber/ui@0.2.2/dist/clobber-ui.css"
+      integrity="sha384-dUFEPeQEM4jdM84f8KdnjMzVB73TVLKJUmSzpz4TGRSzg0oWIkwSKWvsXUIQvWed" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/@clobber/ui@0.2.2/dist/clobber-ui.global.js"
+        integrity="sha384-JSi473RH0fF7UVmK7t5qc2aBXkRbWJo9EAapHDzonW67pcdcR3WkFzFGymW/Z6IX" crossorigin="anonymous"></script>
 <style>
   body { margin: 0; background: #0b0e11; color: #e6e8ea; font: 15px/1.5 system-ui, sans-serif; }
   main { max-width: 1120px; margin: 0 auto; padding: 24px 20px; }
@@ -21,12 +21,6 @@
 
   /* Room for eight levels a side, so the page holds still while makers requote. */
   .clb-market [data-clobber="order-book"] { min-height: 376px; }
-
-  /* @clobber/ui 0.2.1 lets the chart and the depth canvas stretch the page. Fixed in the source
-     in ui/; delete these three rules when you move to a newer version. */
-  .clb-canvas-wrap { flex-basis: 160px !important; }
-  .clb-canvas-wrap canvas, .clb-chart-body > .tv-lightweight-charts { position: absolute; inset: 0; }
-  .clb-chart-body { flex-basis: 280px !important; }
 </style>
 <main>
   <header>
