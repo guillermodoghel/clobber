@@ -280,8 +280,11 @@ export const CSS = String.raw`
 
 /* ---------------------------------------------------------------- 4. canvas widgets */
 
-.clb-canvas-wrap { position: relative; flex: 1 1 auto; min-height: 0; }
-.clb-canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+/* What is drawn in a box must not size the box: in flow, a canvas resized to fit its parent makes
+   the parent taller, which resizes the canvas again, and the page grows without end. So both are
+   out of flow, and the flex basis is the height they get when the host does not set one. */
+.clb-canvas-wrap { position: relative; flex: 1 1 160px; min-height: 0; }
+.clb-canvas-wrap canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .clb-tip {
   position: absolute;
   pointer-events: none;
@@ -299,7 +302,8 @@ export const CSS = String.raw`
   z-index: 3;
 }
 .clb-tip[data-show="1"] { opacity: 1; }
-.clb-chart-body { flex: 1 1 auto; min-height: 0; position: relative; }
+.clb-chart-body { flex: 1 1 280px; min-height: 0; position: relative; }
+.clb-chart-body > .tv-lightweight-charts { position: absolute; inset: 0; }
 .clb-chart-empty {
   position: absolute;
   inset: 0;
