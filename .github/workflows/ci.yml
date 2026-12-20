@@ -115,3 +115,16 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker compose up --build -d --wait
       - run: curl -fsS http://localhost:8080/healthz
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: the example, from an empty market to the payout
+        run: |
+          export CLOBBER_KEY=$(docker compose logs --no-log-prefix clobber | grep -o 'ck_test_[A-Za-z0-9]*' | tail -1)
+          node examples/prediction-market/server.mjs &
+          post() { curl -fsS "http://localhost:3000/api/$1" -H 'content-type: application/json' -d "$2"; }
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://localhost:3000/api/me
+          post orders '{"side":"buy","type":"limit","price":"0.30","qty":"100","timeInForce":"gtc","postOnly":false}'
+          curl -fsS http://localhost:3000/api/me | jq -e '.balance.held == "30.00"'
+          post resolve '{"outcome":"yes"}'
+          curl -fsS http://localhost:3000/api/me | jq -e '.status == "settled" and .balance.available == "1000.00"'

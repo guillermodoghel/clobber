@@ -224,7 +224,7 @@ Every environment also carries a **publishable key**, prefixed `pk_test_` or `pk
 > An admin, trading or `read_only` key placed in front-end code lets anyone drain every account on your platform. Those three are signed server-side, always. A browser gets one of three credentials built for the job: an [account key](#accountkeys) scoped to the one user it belongs to, the environment's publishable key for public channels across every market, or a short-lived feed token scoped to one market, minted with `POST /v1/feed_tokens`: it is read-only and expires in 15 minutes.
 >
 > {
- "token": "ft_9hK2...",
+ "feed_token": "ft_9hK2...",
  "market": "WILL-IT-RAIN-BA",
  "expires_at": "2026-07-29T14:47:00Z"
 }
